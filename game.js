@@ -25,34 +25,62 @@
 
   /* ── Passages for the typing game ─────────────────────────────── */
 
-  const WRITING = [
-    { text: 'Most people are too shy or too scared to make the first move, which means the move is usually sitting there for the taking.', source: '19 Things That Feel True Enough to Keep' },
-    { text: 'The person who shows up to prove they belong is exhausting to be around. The person who shows up to add something is the one people actually want in the room.', source: '19 Things That Feel True Enough to Keep' },
-    { text: 'Some people find their thing at 18. Others find it at 45. Both lives can be just as full, and the one who got there later did not lose.', source: '19 Things That Feel True Enough to Keep' },
-    { text: 'Nobody is watching you as closely as you fear they are. Once you really feel that, life gets a lot lighter.', source: '19 Things That Feel True Enough to Keep' },
-    { text: 'Most of the children who fall short will not fail for want of talent. They will fail because the world never came looking for it.', source: 'The Talent We Waste' },
-    { text: 'There is dignity in competence. There is grace in consistency. There is honour in responsibilities fulfilled without fanfare.', source: 'The unbearable anxiety of being just an ordinary human' },
-    { text: 'Most human happiness has never resided in fame, followers, or fortune. It has lived on dinner tables, in neighbourhoods, friendships, shared memories, and lives that rarely make history books.', source: 'The unbearable anxiety of being just an ordinary human' },
-    { text: 'Sometimes, enough is not a compromise. Sometimes, enough is civilisation\'s greatest achievement.', source: 'The unbearable anxiety of being just an ordinary human' },
-    { text: 'In each one the headline sounds like replacement, and the financials describe something quieter.', source: 'Everywhere Except the Income Statement' },
-    { text: 'Guys, I beg you to start being the person you wish to be. Picture who you want to be, then go act like them today.', source: 'Post on X' },
-    { text: 'I\'ve watched so many people delete it, swear they\'re done, and download it again a week later, me included. I always assumed it was a willpower problem.', source: 'Post on X, on Instagram' },
-    { text: 'I don\'t invest often, maybe a handful of times a year, but almost every good decision I\'ve made traces back to a few people.', source: 'Post on X, on Stan Druckenmiller' },
-  ];
+  /* Essays come from the site's own writing data; long paragraphs are
+     split at sentence ends so each round stays a sensible length. */
+  let essayCache = null;
+  function splitLong(text, max) {
+    if (text.length <= max) return [text];
+    const sentences = text.match(/[^.!?]+[.!?]+["”’')]*\s*/g) || [text];
+    const out = [];
+    let chunk = '';
+    sentences.forEach((sentence) => {
+      if ((chunk + sentence).length > max && chunk) {
+        out.push(chunk.trim());
+        chunk = '';
+      }
+      chunk += sentence;
+    });
+    if (chunk.trim()) out.push(chunk.trim());
+    return out;
+  }
 
-  const LEARN = [
-    { topic: 'What does E = mc² mean?', text: 'Mass and energy are the same thing in different forms. A tiny amount of mass, multiplied by the speed of light squared, holds an enormous amount of energy. It is why the Sun shines.' },
-    { topic: 'What is a black hole?', text: 'A black hole is a place where so much mass is packed into so little space that nothing, not even light, can escape its gravity. Its boundary is called the event horizon.' },
-    { topic: 'Why is the sky blue?', text: 'Sunlight holds every colour. Air scatters short blue wavelengths far more than long red ones, so blue light reaches your eyes from every part of the sky.' },
-    { topic: 'Why are sunsets orange?', text: 'At sunset, light crosses much more air to reach you. Most of the blue is scattered away on the journey, and the reds and oranges are what make it through.' },
-    { topic: 'How fast is light?', text: 'Light travels about 300,000 kilometres every second. Sunlight takes roughly eight minutes to reach Earth, so you always see the Sun as it was eight minutes ago.' },
-    { topic: 'Does time really slow down?', text: 'Time runs slower for clocks moving fast or sitting deep in gravity. GPS satellites correct for this every day, or the positions on your phone would drift by kilometres.' },
-    { topic: 'What is entropy?', text: 'Entropy counts how many ways a system can be arranged. Left alone, things drift toward the more likely, more disordered states, which is why ice melts in a warm room and never refreezes by itself.' },
-    { topic: 'Why does compounding matter?', text: 'Compounding means earning returns on your past returns. At ten percent a year, money roughly doubles every seven years. Divide 72 by the rate and you get the doubling time.' },
-    { topic: 'What is opportunity cost?', text: 'Opportunity cost is the value of the best thing you gave up to do what you did. Every hour and every dollar carries one, even when nobody sends you the bill.' },
-    { topic: 'How long is your DNA?', text: 'DNA is a code written in four letters: A, T, C and G. Stretched out end to end, the DNA inside just one of your cells would be about two metres long.' },
-    { topic: 'What is Newton\'s third law?', text: 'For every action there is an equal and opposite reaction. A rocket throws gas out of the back, and the gas pushes the rocket forward. That is why rockets work in space, with nothing to push against.' },
-  ];
+  function loadEssays() {
+    if (essayCache) return Promise.resolve(essayCache);
+    return fetch('/writings/posts.json')
+      .then((r) => r.json())
+      .then((data) => {
+        const out = [];
+        (data.posts || []).forEach((post) => {
+          const paras = [];
+          (post.intro || []).forEach((t) => paras.push(t));
+          (post.sections || []).forEach((sec) => {
+            if (typeof sec === 'string') paras.push(sec);
+            else if (sec && sec.body) (Array.isArray(sec.body) ? sec.body : [sec.body]).forEach((t) => paras.push(t));
+            else if (sec && Array.isArray(sec.paragraphs)) sec.paragraphs.forEach((t) => paras.push(t));
+          });
+          (Array.isArray(post.outro) ? post.outro : post.outro ? [post.outro] : []).forEach((t) => paras.push(t));
+          paras
+            .filter((t) => typeof t === 'string')
+            .map((t) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim())
+            .filter((t) => t.length >= 80)
+            .forEach((t) => splitLong(t, 650).forEach((piece) => {
+              if (piece.length >= 60) out.push({ text: piece, source: post.title });
+            }));
+        });
+        essayCache = out;
+        return out;
+      })
+      .catch(() => []);
+  }
+
+  function postPool() {
+    const posts = Array.isArray(window.PLAY_POSTS) ? window.PLAY_POSTS : [];
+    return posts.flatMap((p) => p.paragraphs.map((text) => ({ text, source: `${p.title}, on X` })));
+  }
+
+  function learnPool() {
+    return Array.isArray(window.PLAY_LEARN) ? window.PLAY_LEARN : [];
+  }
 
   function quotePool() {
     const all = Array.isArray(window.SITE_QUOTES) ? window.SITE_QUOTES : [];
@@ -71,13 +99,15 @@
   const TypeGame = {
     id: 'type',
     title: 'Type',
-    blurb: 'Type my quotes, my writing, or something worth knowing.',
+    blurb: 'Type quotes, my essays and posts, or learn something new.',
     mount(root) {
       const modes = {
         quotes: { label: 'Quotes', pool: quotePool },
-        writing: { label: 'My writing', pool: () => WRITING },
-        learn: { label: 'Learn', pool: () => LEARN },
+        essays: { label: 'Essays', pool: () => essayCache || [] },
+        posts: { label: 'Posts', pool: postPool },
+        learn: { label: 'Learn', pool: learnPool },
       };
+      loadEssays();
       let mode = 'quotes';
       let item = null;
       let lastIndex = -1;
@@ -111,7 +141,8 @@
       const bestKey = () => `type-${mode}`;
 
       function pick() {
-        const list = modes[mode].pool();
+        let list = modes[mode].pool();
+        if (!list.length) list = quotePool();
         let i = Math.floor(Math.random() * list.length);
         if (list.length > 1 && i === lastIndex) i = (i + 1) % list.length;
         lastIndex = i;
@@ -134,7 +165,7 @@
 
       function hud() {
         const best = store.get(bestKey());
-        hudLeft.innerHTML = startedAt ? `<strong>${wpm(input.value.length, performance.now() - startedAt)}</strong> wpm` : modes[mode].label;
+        hudLeft.innerHTML = startedAt ? `<strong>${wpm(input.value.length, performance.now() - startedAt)}</strong> wpm` : '';
         hudRight.innerHTML = best ? `Best <strong>${best}</strong> wpm` : '';
       }
 
@@ -151,7 +182,8 @@
         topicEl.hidden = !item.topic;
         topicEl.textContent = item.topic || '';
         sourceEl.textContent = item.topic ? '' : `— ${item.source}`;
-        hint.textContent = 'Start typing. Esc to go back.';
+        textEl.classList.toggle('type-text--long', item.text.length > 220);
+        hint.textContent = 'Start typing. Press Esc to go back.';
         paint('');
         hud();
         input.focus();
@@ -175,7 +207,7 @@
           <button type="button" class="play-btn">Another one</button>`;
         result.hidden = false;
         result.querySelector('.play-btn').addEventListener('click', round);
-        hint.textContent = 'Enter for another.';
+        hint.textContent = 'Press Enter for another one.';
       }
 
       input.addEventListener('input', () => {
@@ -204,8 +236,9 @@
         if (!event.target.closest('button')) input.focus();
       });
       root.querySelectorAll('.play-tab').forEach((tab) => {
-        tab.addEventListener('click', () => {
+        tab.addEventListener('click', async () => {
           mode = tab.dataset.mode;
+          if (mode === 'essays') await loadEssays();
           lastIndex = -1;
           root.querySelectorAll('.play-tab').forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
           round();
@@ -261,7 +294,7 @@
   const RunGame = {
     id: 'run',
     title: 'Sunset Run',
-    blurb: 'Jump the posts. It gets faster.',
+    blurb: 'Jump over the posts. It speeds up as you go.',
     mount(root, api) {
       root.innerHTML = '<div class="play-hud"><span data-score>0</span><span data-best></span></div>';
       const W = boardWidth(root, 680);
@@ -269,7 +302,7 @@
       const { canvas, ctx } = makeCanvas(root, W, H);
       const hint = document.createElement('div');
       hint.className = 'play-hint';
-      hint.textContent = 'Space, up arrow or tap to jump.';
+      hint.textContent = 'Press space or the up arrow to jump. On a phone, tap.';
       root.appendChild(hint);
       const scoreEl = root.querySelector('[data-score]');
       const bestEl = root.querySelector('[data-best]');
@@ -344,7 +377,7 @@
             state.over = true;
             const score = Math.floor(state.dist / 10);
             if (score > store.get('run')) store.set('run', score);
-            hint.textContent = 'Space or tap to run again.';
+            hint.textContent = 'Press space or tap to play again.';
             break;
           }
         }
@@ -425,7 +458,7 @@
   const SnakeGame = {
     id: 'snake',
     title: 'Dots',
-    blurb: 'Snake on the dot grid. Eat, grow, don\'t bite yourself.',
+    blurb: 'Classic snake. Eat the dots and don\'t run into yourself.',
     mount(root, api) {
       root.innerHTML = '<div class="play-hud"><span data-score>0</span><span data-best></span></div>';
       const N = 20;
@@ -435,7 +468,7 @@
       canvas.classList.add('play-canvas--square');
       const hint = document.createElement('div');
       hint.className = 'play-hint';
-      hint.textContent = 'Arrow keys or swipe to start.';
+      hint.textContent = 'Use the arrow keys to move. On a phone, swipe.';
       root.appendChild(hint);
       const scoreEl = root.querySelector('[data-score]');
       const bestEl = root.querySelector('[data-best]');
@@ -482,7 +515,7 @@
         if (hitWall || hitSelf) {
           over = true;
           if (score > store.get('snake')) store.set('snake', score);
-          hint.textContent = 'Space or tap to play again.';
+          hint.textContent = 'Press space or tap to play again.';
           draw();
           hud();
           return;
@@ -570,12 +603,12 @@
   const CompoundGame = {
     id: 'compound',
     title: 'Compound',
-    blurb: '2048. Merge equal tiles and let them double.',
+    blurb: '2048. Join matching tiles and keep doubling.',
     mount(root, api) {
       root.innerHTML = `
         <div class="play-hud"><span data-score>0</span><span data-best></span></div>
         <div class="c2048" aria-label="Compound board"></div>
-        <div class="play-hint">Arrow keys or swipe. Two equal tiles merge into one.</div>
+        <div class="play-hint">Use the arrow keys, or swipe on a phone. Tiles with the same number join and double.</div>
         <button type="button" class="play-btn play-btn--ghost" data-new>New game</button>`;
       const grid = root.querySelector('.c2048');
       const scoreEl = root.querySelector('[data-score]');
@@ -605,7 +638,7 @@
         over = false;
         spawn();
         spawn();
-        hint.textContent = 'Arrow keys or swipe. Two equal tiles merge into one.';
+        hint.textContent = 'Use the arrow keys, or swipe on a phone. Tiles with the same number join and double.';
         render();
       }
 
@@ -645,9 +678,9 @@
         const fresh = spawn();
         if (!canMove()) {
           over = true;
-          hint.textContent = 'No moves left. Start a new game.';
+          hint.textContent = 'No moves left. Press New game to start again.';
         }
-        if (cells.flat().includes(2048)) hint.textContent = 'You reached 2048. Keep compounding.';
+        if (cells.flat().includes(2048)) hint.textContent = 'You reached 2048. Keep going if you like.';
         render(fresh);
       }
 

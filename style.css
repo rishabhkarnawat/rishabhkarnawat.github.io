@@ -6,98 +6,17 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: 'Geist Mono';
-  src: url('https://cdn.jsdelivr.net/npm/geist@1.7.2/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   --text-main: #1A1A18;
   --text-muted: rgba(26, 26, 24, 0.6);
-  --bg-color: #FFFFFF;
+  --bg-color: #F5F4F0;
   --accent-color: rgba(26, 26, 24, 0.1);
   --border-color: rgba(26, 26, 24, 0.15);
   --margin-grid-line: rgba(120, 185, 235, 0.4);
   --margin-grid-highlight: rgba(120, 185, 235, 0.3);
   --margin-grid-size: 22px;
   --margin-grid-spotlight: 150px;
-  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-
-/* ── Sunset backdrop ───────────────────────────────────────────
-   A white page, a fine grid of small dots, and a soft orange sun
-   sitting just below the horizon. Dots near the light turn orange. */
-.dusk {
-  position: fixed;
-  top: -15vh;
-  bottom: -15vh;
-  left: 0;
-  right: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.dusk-glow {
-  position: absolute;
-  left: 50%;
-  bottom: calc(15vh - 46vmax);
-  width: 130vmax;
-  height: 92vmax;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 122, 26, 0.34), rgba(255, 150, 70, 0.2) 38%, rgba(255, 196, 140, 0.1) 62%, rgba(255, 255, 255, 0) 100%);
-  filter: blur(8px);
-  animation: dusk-breathe 14s ease-in-out infinite alternate;
-}
-
-.dusk-dots {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(26, 26, 24, 0.16) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-  background-position: center center;
-  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25) 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
-  -webkit-mask-composite: source-in;
-  mask-image: radial-gradient(ellipse 95% 80% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25) 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
-  mask-composite: intersect;
-}
-
-.dusk-dots--lit {
-  background-image: radial-gradient(circle, rgba(255, 106, 13, 0.9) 1.3px, transparent 1.8px);
-  -webkit-mask-image: radial-gradient(ellipse 60% 52% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
-  -webkit-mask-composite: source-in;
-  mask-image: radial-gradient(ellipse 60% 52% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
-  mask-composite: intersect;
-  animation: dusk-breathe 14s ease-in-out infinite alternate;
-}
-
-@keyframes dusk-breathe {
-  from { opacity: 0.82; }
-  to { opacity: 1; }
-}
-
-@media (max-width: 640px) {
-  .dusk-dots {
-    background-size: 18px 18px;
-    opacity: 0.55;
-  }
-
-  .dusk-glow {
-    width: 170vmax;
-    height: 110vmax;
-    bottom: calc(15vh - 60vmax);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dusk-glow,
-  .dusk-dots--lit {
-    animation: none;
-  }
+  --mono: 'Geist Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
 * {
@@ -1342,7 +1261,6 @@ body.provisioned-flashcard-open {
 }
 
 .writing-note {
-  font-style: italic;
   color: var(--text-muted);
 }
 
@@ -2440,9 +2358,7 @@ body.quotes-open {
   justify-content: center;
   border: 1px solid rgba(232, 84, 10, 0.18);
   color: #FFFFFF;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 26px;
-  font-style: italic;
+    font-size: 26px;
   letter-spacing: 0.02em;
   background-color: #FFF3E8;
   background-image:
@@ -2464,7 +2380,6 @@ body.quotes-open {
 }
 
 .tweet-tile--night {
-  font-family: var(--mono);
   font-size: 17px;
   font-style: normal;
   background-image:
@@ -2541,11 +2456,14 @@ body.quotes-open {
   align-items: center;
   padding: max(20px, env(safe-area-inset-top, 0px)) 24px max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px));
   overflow-y: auto;
-  background-color: #FFFFFF;
-  background-image: radial-gradient(ellipse 80% 45% at 50% 110%, rgba(255, 122, 26, 0.16), rgba(255, 255, 255, 0) 70%);
+  background-color: var(--bg-color);
   opacity: 0;
   transition: opacity 0.26s ease;
   outline: none;
+}
+
+html.morning-light .game-modal {
+  background-image: linear-gradient(180deg, #CEDAE8 0%, #CEDAE8 38%, #EAD5A0 58%, #EFC194 100%);
 }
 
 .game-modal[hidden] {
@@ -2638,7 +2556,7 @@ body.game-open {
   padding: 16px;
   border: 1px solid var(--border-color);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.6);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -2689,15 +2607,12 @@ body.game-open {
 }
 
 .play-icon-glyph {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 20px;
-  font-style: italic;
+    font-size: 20px;
   color: #FFFFFF;
   text-shadow: 0 1px 6px rgba(160, 60, 0, 0.35);
 }
 
 .play-icon-glyph--mono {
-  font-family: var(--mono);
   font-style: normal;
   font-size: 12px;
   font-weight: 600;
@@ -2734,10 +2649,8 @@ body.game-open {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  min-height: 1.5em;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
@@ -2762,7 +2675,7 @@ body.game-open {
   display: block;
   max-width: 100%;
   border-radius: 14px;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.7);
   border: 1px solid var(--border-color);
   touch-action: none;
   cursor: pointer;
@@ -2799,7 +2712,6 @@ body.game-open {
 }
 
 .play-figure span {
-  font-family: var(--mono);
   font-size: 34px;
   font-weight: 500;
   letter-spacing: -0.03em;
@@ -2853,6 +2765,11 @@ body.game-open {
   overflow-wrap: break-word;
   user-select: none;
   cursor: text;
+}
+
+.type-text--long {
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.6;
 }
 
 .type-text .ok {
@@ -2929,7 +2846,6 @@ body.game-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--mono);
   font-weight: 600;
   font-size: clamp(18px, 5.5vw, 28px);
   color: var(--text-main);

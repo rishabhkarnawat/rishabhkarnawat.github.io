@@ -19,8 +19,11 @@ function applyMorningLight(on) {
 
 // Safety net: the inline <head> script applies this before paint, but ensure
 // the class matches the saved preference in case that script didn't run.
-// The site is white and orange only now; clear any old morning-light state.
-document.documentElement.classList.remove('morning-light');
+// Safety net: the inline <head> script applies this before paint, but ensure
+// the class matches the saved preference in case that script didn't run.
+if (isMorningLightOn()) {
+  document.documentElement.classList.add('morning-light');
+}
 
 function initMorningLightToggle() {
   const on = isMorningLightOn();
@@ -53,7 +56,8 @@ function initMorningLightToggle() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initDusk();
+  initMorningLightToggle();
+  initMarginDecor();
 
   document.querySelectorAll('.project-video-wrap video').forEach((video) => {
     video.muted = true;
@@ -119,16 +123,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initPortfolioAccordions();
 });
-
-/* Sunset backdrop: a fine dot grid with a soft orange glow on the
-   horizon. Pure CSS layers; this just adds them to the page. */
-function initDusk() {
-  const sky = document.createElement('div');
-  sky.className = 'dusk';
-  sky.setAttribute('aria-hidden', 'true');
-  sky.innerHTML = '<div class="dusk-glow"></div><div class="dusk-dots"></div><div class="dusk-dots dusk-dots--lit"></div>';
-  document.body.prepend(sky);
-}
 
 function initMarginDecor() {
   if (window.matchMedia('(max-width: 960px)').matches) {
