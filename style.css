@@ -2899,89 +2899,55 @@ body.game-open {
 }
 
 /* ─────────────────────────────────────────────────────────────────
-   FOOTER SCENE
+   BACKGROUND SCENE
+   Fixed to the bottom of the window, behind the content column.
    ───────────────────────────────────────────────────────────────── */
 
-.site-footer {
-  position: relative;
-  z-index: 2;
-  align-self: stretch;
-  margin-top: auto;
-  padding-top: 72px;
-}
-
-.site-footer-row {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 0 20px 28px;
-  display: flex;
-  align-items: baseline;
-  gap: 20px;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.site-footer-name {
-  font-weight: 500;
-  color: var(--text-main);
-}
-
-.site-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.site-footer-links a {
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.site-footer-links a:hover {
-  color: var(--text-main);
-}
-
-.site-footer-year {
-  margin-left: auto;
-}
-
-.site-footer-scene {
-  width: 100%;
-  overflow: hidden;
+.scene-bg {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
   line-height: 0;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 7%);
+  opacity: 0.75;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%), linear-gradient(90deg, #000 calc(50% - 470px), rgba(0, 0, 0, 0.1) calc(50% - 330px), rgba(0, 0, 0, 0.1) calc(50% + 330px), #000 calc(50% + 470px));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 12%), linear-gradient(90deg, #000 calc(50% - 470px), rgba(0, 0, 0, 0.1) calc(50% - 330px), rgba(0, 0, 0, 0.1) calc(50% + 330px), #000 calc(50% + 470px));
+  mask-composite: intersect;
 }
 
-.site-footer-scene img {
+.scene-bg img {
   display: block;
   width: 100%;
   height: auto;
-  min-height: 240px;
+  max-height: 52vh;
+  min-height: 200px;
   object-fit: cover;
   object-position: 62% bottom;
   user-select: none;
 }
 
+/* Leave room at the end of each page so the last lines rest above the
+   densest part of the drawing. */
+body {
+  padding-bottom: min(30vh, 260px);
+}
+
 @media (max-width: 640px) {
-  .site-footer {
-    padding-top: 48px;
+  .scene-bg {
+    opacity: 0.24;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 12%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 12%);
   }
 
-  .site-footer-row {
-    flex-wrap: wrap;
-    gap: 8px 16px;
-  }
-
-  .site-footer-links {
-    order: 3;
-    width: 100%;
-  }
-
-  .site-footer-scene img {
-    min-height: 220px;
+  .scene-bg img {
+    min-height: 170px;
     object-position: 90% bottom;
+  }
+
+  body {
+    padding-bottom: 180px;
   }
 }
