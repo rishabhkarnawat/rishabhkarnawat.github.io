@@ -3064,7 +3064,6 @@ body {
 
   .mflow--y .mflow-btn {
     right: 0;
-    font-size: 16px;
     padding: 0;
   }
 
@@ -3074,6 +3073,14 @@ body {
 
   .mflow--y .mflow-btn-next {
     top: calc(50% + 8px);
+  }
+
+  .mflow-chevron {
+    display: block;
+  }
+
+  .mflow--y .mflow-btn-next .mflow-chevron {
+    transform: rotate(180deg);
   }
 }
 

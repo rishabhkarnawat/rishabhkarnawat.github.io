@@ -5,6 +5,8 @@
    separate copies shown only under 640px. */
 (function () {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // One chevron for both buttons; the lower one is flipped in CSS so the pair is identical.
+  const CHEVRON = '<svg class="mflow-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 10l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function wrapOffset(offset, count) {
     let o = ((offset % count) + count) % count;
@@ -22,9 +24,9 @@
     root.setAttribute('aria-roledescription', 'carousel');
     root.setAttribute('aria-label', label);
     root.innerHTML = `
-      <button type="button" class="mflow-btn mflow-btn-prev" aria-label="Previous">${axis === 'y' ? '&#8963;' : '&lsaquo;'}</button>
+      <button type="button" class="mflow-btn mflow-btn-prev" aria-label="Previous">${axis === 'y' ? CHEVRON : '&lsaquo;'}</button>
       <div class="mflow-viewport"><div class="mflow-stage"></div></div>
-      <button type="button" class="mflow-btn mflow-btn-next" aria-label="Next">${axis === 'y' ? '&#8964;' : '&rsaquo;'}</button>`;
+      <button type="button" class="mflow-btn mflow-btn-next" aria-label="Next">${axis === 'y' ? CHEVRON : '&rsaquo;'}</button>`;
     const stage = root.querySelector('.mflow-stage');
     const viewport = root.querySelector('.mflow-viewport');
     const cards = originals.map((card) => {
