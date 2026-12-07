@@ -437,7 +437,8 @@ function layoutCarouselCard(card, slotOffset, layout, isActive, { animate = true
   card.setAttribute('aria-hidden', isActive ? 'false' : 'true');
 }
 
-function initCarousel3D(root, items) {
+function initCarousel3D(root, items, options = {}) {
+  const carouselLabel = options.label || 'Provisioned wishlist';
   const ring = root.querySelector('[data-carousel-ring]');
   const viewport = root.querySelector('[data-carousel-viewport]');
   const prevBtn = root.querySelector('.coverflow-btn-prev');
@@ -482,13 +483,15 @@ function initCarousel3D(root, items) {
       layoutCarouselCard(card, slotOffset, layout, index === activeIndex, { animate: shouldAnimate });
     });
 
-    root.setAttribute('aria-label', `Provisioned wishlist, item ${activeIndex + 1} of ${count}`);
+    root.setAttribute('aria-label', `${carouselLabel}, item ${activeIndex + 1} of ${count}`);
+    root.dataset.activeIndex = String(activeIndex);
   };
 
   const startInertia = (velocityDegPerMs) => {
     cancelInertia();
 
     if (prefersReducedMotion || Math.abs(velocityDegPerMs) < CAROUSEL_MOMENTUM_MIN_VELOCITY) {
+      snapToNearest();
       return;
     }
 
@@ -506,6 +509,7 @@ function initCarousel3D(root, items) {
         inertiaId = requestAnimationFrame(inertiaTick);
       } else {
         inertiaId = null;
+        snapToNearest();
       }
     };
 
@@ -523,7 +527,7 @@ function initCarousel3D(root, items) {
 
     if (lastTimestamp !== null) {
       const delta = (timestamp - lastTimestamp) / 1000;
-      rotation += spinDirection * CAROUSEL_SPIN_SPEED * delta;
+      rotation += spinDirection * (options.spinSpeed || CAROUSEL_SPIN_SPEED) * delta;
       applyRotation({ animate: false });
     }
 
@@ -546,11 +550,25 @@ function initCarousel3D(root, items) {
     }
   };
 
+  // With only a few cards, settle on the nearest one when movement ends.
+  function snapToNearest() {
+    if (!options.snap) return;
+    const layout = getCarouselLayout(root, count);
+    rotation = Math.round(rotation / layout.angleStep) * layout.angleStep;
+    applyRotation({ animate: true });
+  }
+
   const stopSpin = () => {
+    const wasSpinning = spinDirection !== 0;
     spinDirection = 0;
+    if (wasSpinning) requestAnimationFrame(snapToNearest);
   };
 
   const openProvisionedPage = () => {
+    if (typeof options.onTap === 'function') {
+      options.onTap(parseInt(root.dataset.activeIndex || '0', 10));
+      return;
+    }
     window.location.href = PROVISIONED_PAGE_URL;
   };
 
@@ -659,6 +677,7 @@ function initCarousel3D(root, items) {
 
     if (wasDragged) {
       applyRotation({ animate: true });
+      snapToNearest();
     }
 
     isTouchCarousel = false;

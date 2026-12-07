@@ -136,6 +136,45 @@ function initSceneBackground() {
   scene.setAttribute('aria-hidden', 'true');
   scene.innerHTML = '<img src="/assets/footer/monument-valley.webp" alt="" decoding="async">';
   document.body.prepend(scene);
+
+  // On phones there is no room beside the text, so instead of sitting
+  // still under it, the valley rises and fills in as you read, and
+  // arrives in full at the end of the page.
+  const phone = window.matchMedia('(max-width: 640px)');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const img = scene.querySelector('img');
+  let ticking = false;
+
+  const update = () => {
+    ticking = false;
+    if (!phone.matches) {
+      scene.style.removeProperty('opacity');
+      img.style.removeProperty('transform');
+      img.style.removeProperty('clip-path');
+      return;
+    }
+    // On phones the body itself can be the scroller, so read both.
+    const body = document.body;
+    const top = Math.max(window.scrollY, body.scrollTop, document.documentElement.scrollTop);
+    const max = Math.max(1, body.scrollHeight - body.clientHeight, document.documentElement.scrollHeight - window.innerHeight);
+    const p = still.matches ? 1 : Math.min(1, Math.max(0, top / max));
+    const eased = 1 - Math.pow(1 - p, 2.2);
+    scene.style.opacity = (0.16 + 0.62 * eased).toFixed(3);
+    img.style.transform = `translateY(${((1 - eased) * 26).toFixed(2)}%) scale(${(1.14 - 0.14 * eased).toFixed(4)})`;
+    img.style.clipPath = `inset(${((1 - eased) * 46).toFixed(2)}% 0 0 0)`;
+  };
+
+  const request = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+
+  document.addEventListener('scroll', request, { passive: true, capture: true });
+  window.addEventListener('resize', request);
+  if (phone.addEventListener) phone.addEventListener('change', request);
+  update();
 }
 
 function initMarginDecor() {
