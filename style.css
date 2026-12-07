@@ -3509,3 +3509,10 @@ body.page-home {
     padding-right: 34px;
   }
 }
+
+@media (max-width: 640px) {
+  .page-home .light-toggle {
+    top: 30px;
+    right: 8px;
+  }
+}
