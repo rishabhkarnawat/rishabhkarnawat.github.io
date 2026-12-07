@@ -57,6 +57,7 @@ function initMorningLightToggle() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initMorningLightToggle();
+  initMarginDecor();
 
   document.querySelectorAll('.project-video-wrap video').forEach((video) => {
     video.muted = true;
@@ -330,7 +331,7 @@ function spawnMarginGridWave(decor, x, y, width, height, gridSize, isRight) {
 }
 
 function bindMarginDecor(decor) {
-  const gridSize = 22;
+  const gridSize = 14;
   const isRight = decor.classList.contains('margin-decor-right');
 
   decor.addEventListener('mousemove', (event) => {
