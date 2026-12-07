@@ -3516,3 +3516,99 @@ body.page-home {
     right: 8px;
   }
 }
+
+/* ── Home polish: one consistent rhythm on every screen ─────────── */
+
+/* Intro centred, with the logos centred under it */
+.page-home .intro p {
+  text-align: center;
+}
+
+.page-home .social-links {
+  justify-content: center;
+}
+
+/* Lists: same size and line height everywhere, dots on the line's centre */
+.dot-list li,
+.dot-items .item {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 2px 0 2px 12px;
+}
+
+.dot-items .item-title,
+.dot-items .item-desc,
+.dot-list .meta {
+  line-height: 1.6;
+}
+
+.dot-list li::before,
+.dot-items .item::before {
+  top: calc(2px + 0.8em - 1.5px);
+}
+
+/* Even spacing between sections */
+.page-home .block {
+  margin-top: 40px;
+}
+
+.page-home .block-title {
+  margin-bottom: 10px;
+}
+
+@media (max-width: 640px) {
+  /* Name centred as the title, extras centred beneath it */
+  .page-home .top-links {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding-right: 0;
+    margin-bottom: 22px;
+  }
+
+  .site-name {
+    font-size: 19px;
+  }
+
+  .page-home .block {
+    margin-top: 36px;
+  }
+
+  .page-home .block-lede {
+    margin-bottom: 4px;
+  }
+
+  /* Writing dates sit under the title, close and quiet */
+  .dot-items .item {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .dot-items .item-desc {
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+
+  /* Tweets carousel: one card above and below, no stray ghosts */
+  .mflow--y .mflow-viewport {
+    height: 290px;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  }
+
+  /* Carousels sit with the same breathing room as the lists */
+  .page-home .mflow,
+  .page-home .mflow-projects {
+    margin-top: 6px;
+  }
+
+  .page-home .provisioned .coverflow {
+    margin-top: 0;
+  }
+
+  .coverflow--projects .coverflow-card-label {
+    max-width: 82%;
+    margin: 0 auto;
+    line-height: 1.4;
+  }
+}

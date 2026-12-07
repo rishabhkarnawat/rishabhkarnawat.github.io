@@ -54,7 +54,7 @@
       cards.forEach((card, i) => {
         const o = wrapOffset(i - pos, count);
         const a = Math.abs(o);
-        const visible = a <= (axis === 'y' ? 2.2 : 1.6);
+        const visible = a <= (axis === 'y' ? 1.4 : 1.6);
         card.style.transition = animate ? '' : 'none';
         if (!visible) {
           card.style.opacity = '0';
