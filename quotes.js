@@ -24,6 +24,7 @@
     { text: "Inaction holds more people back than incompetence ever could.", author: "Rishabh Karnawat" },
     { text: "Someone once asked me, 'Is it the journey or the destination?' It is the company.", author: "Rishabh Karnawat" },
     { text: "We cannot add days to our life, but we can surely add life to our days.", author: "Rishabh Karnawat" },
+    { text: "For each no you get, you get another opportunity for yes.", author: "Rishabh Karnawat" },
     { text: "There are decades where nothing happens, and there are weeks where decades happen.", author: "Vladimir Lenin" },
     { text: "The days are long but the decades are short.", author: "Sam Altman" },
     { text: "A habit missed once is an exception. A habit missed twice is the start of a new habit.", author: "James Clear" },
