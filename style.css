@@ -3625,17 +3625,15 @@ body.page-home {
   }
 }
 
-/* Portfolio on phones: each note sits under its name, like the writing dates */
-@media (max-width: 640px) {
-  .page-home .dot-list li {
-    flex-direction: column;
-    gap: 0;
-  }
+/* Portfolio: each note sits under its name, on every screen */
+.page-home .dot-list li {
+  flex-direction: column;
+  gap: 0;
+}
 
-  .page-home .dot-list .meta {
-    font-size: 12.5px;
-    color: var(--text-faint);
-  }
+.page-home .dot-list .meta {
+  font-size: 12.5px;
+  color: var(--text-faint);
 }
 
 /* Very narrow phones (320px): keep both columns inside the page */
