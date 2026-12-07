@@ -2797,9 +2797,15 @@ body.game-open {
   animation: quotes-blink 1.05s step-end infinite;
 }
 
-.type-source {
-  font-size: 14px;
-  color: var(--text-muted);
+.type-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.type-foot .play-btn {
+  flex-shrink: 0;
 }
 
 .type-input {

@@ -99,7 +99,7 @@
   const TypeGame = {
     id: 'type',
     title: 'Type',
-    blurb: 'Type quotes, my essays and posts, or learn something new.',
+    blurb: 'Type quotes, my essays and posts, or learn something hard made simple.',
     mount(root) {
       const modes = {
         quotes: { label: 'Quotes', pool: quotePool },
@@ -124,15 +124,13 @@
         <div class="type-hud"><span data-hud-left></span><span data-hud-right></span></div>
         <div class="type-topic" hidden></div>
         <div class="type-text" aria-hidden="true"></div>
-        <div class="type-source"></div>
         <div class="type-result" hidden></div>
-        <div class="play-hint" data-hint></div>
+        <div class="type-foot"><span class="play-hint" data-hint></span><button type="button" class="play-btn play-btn--ghost" data-next>Next</button></div>
         <textarea class="type-input" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Type the passage shown"></textarea>`;
 
       const $ = (sel) => root.querySelector(sel);
       const textEl = $('.type-text');
       const topicEl = $('.type-topic');
-      const sourceEl = $('.type-source');
       const input = $('.type-input');
       const hudLeft = $('[data-hud-left]');
       const hudRight = $('[data-hud-right]');
@@ -181,7 +179,6 @@
         result.innerHTML = '';
         topicEl.hidden = !item.topic;
         topicEl.textContent = item.topic || '';
-        sourceEl.textContent = item.topic ? '' : `— ${item.source}`;
         textEl.classList.toggle('type-text--long', item.text.length > 220);
         hint.textContent = 'Start typing. Press Esc to go back.';
         paint('');
@@ -203,11 +200,9 @@
         result.innerHTML = `
           <div class="play-figure"><span>${speed}</span>words per minute</div>
           <div class="play-figure"><span>${accuracy}%</span>accuracy</div>
-          <div class="play-figure"><span>${(elapsed / 1000).toFixed(1)}s</span>time</div>
-          <button type="button" class="play-btn">Another one</button>`;
+          <div class="play-figure"><span>${(elapsed / 1000).toFixed(1)}s</span>time</div>`;
         result.hidden = false;
-        result.querySelector('.play-btn').addEventListener('click', round);
-        hint.textContent = 'Press Enter for another one.';
+        hint.textContent = 'Press Enter or Next for another.';
       }
 
       input.addEventListener('input', () => {
@@ -232,6 +227,7 @@
         }
       });
       input.addEventListener('paste', (event) => event.preventDefault());
+      $('[data-next]').addEventListener('click', round);
       root.addEventListener('click', (event) => {
         if (!event.target.closest('button')) input.focus();
       });
