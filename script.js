@@ -137,44 +137,71 @@ function initSceneBackground() {
   scene.innerHTML = '<img src="/assets/footer/monument-valley.webp" alt="" decoding="async">';
   document.body.prepend(scene);
 
-  // On phones there is no room beside the text, so instead of sitting
-  // still under it, the valley rises and fills in as you read, and
-  // arrives in full at the end of the page.
+  // On phones the valley is wider than the screen, so it plays like a
+  // tracking shot: as you read down the page the camera glides from the
+  // mesas on the left to the rider on the right, with a little push-in,
+  // and the ink deepens as you reach the end. The motion is eased toward
+  // the scroll position every frame, so it glides instead of jumping.
   const phone = window.matchMedia('(max-width: 640px)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const img = scene.querySelector('img');
-  let ticking = false;
+  let target = 0;
+  let current = 0;
+  let frame = 0;
 
-  const update = () => {
-    ticking = false;
-    if (!phone.matches) {
-      scene.style.removeProperty('opacity');
-      img.style.removeProperty('transform');
-      img.style.removeProperty('clip-path');
-      return;
-    }
-    // On phones the body itself can be the scroller, so read both.
+  const readProgress = () => {
     const body = document.body;
     const top = Math.max(window.scrollY, body.scrollTop, document.documentElement.scrollTop);
     const max = Math.max(1, body.scrollHeight - body.clientHeight, document.documentElement.scrollHeight - window.innerHeight);
-    const p = still.matches ? 1 : Math.min(1, Math.max(0, top / max));
-    const eased = 1 - Math.pow(1 - p, 2.2);
-    scene.style.opacity = (0.16 + 0.62 * eased).toFixed(3);
-    img.style.transform = `translateY(${((1 - eased) * 26).toFixed(2)}%) scale(${(1.14 - 0.14 * eased).toFixed(4)})`;
-    img.style.clipPath = `inset(${((1 - eased) * 46).toFixed(2)}% 0 0 0)`;
+    return Math.min(1, Math.max(0, top / max));
   };
 
-  const request = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(update);
+  const smooth = (t) => t * t * (3 - 2 * t);
+
+  const render = () => {
+    const travel = Math.max(0, img.offsetWidth - window.innerWidth);
+    const p = smooth(current);
+    const push = 1.08 - 0.08 * p;
+    img.style.transform = `translate3d(${(-travel * p).toFixed(1)}px, 0, 0) scale(${push.toFixed(4)})`;
+    const arrive = Math.max(0, (current - 0.72) / 0.28);
+    scene.style.opacity = (0.13 + 0.62 * smooth(Math.min(1, arrive))).toFixed(3);
+  };
+
+  const loop = () => {
+    frame = 0;
+    if (!phone.matches) return;
+    current += (target - current) * 0.09;
+    if (Math.abs(target - current) < 0.0005) current = target;
+    render();
+    if (current !== target) frame = requestAnimationFrame(loop);
+  };
+
+  const onScroll = () => {
+    if (!phone.matches) return;
+    target = still.matches ? 1 : readProgress();
+    if (still.matches) {
+      current = target;
+      render();
+      return;
     }
+    if (!frame) frame = requestAnimationFrame(loop);
   };
 
-  document.addEventListener('scroll', request, { passive: true, capture: true });
-  window.addEventListener('resize', request);
-  if (phone.addEventListener) phone.addEventListener('change', request);
-  update();
+  const onMode = () => {
+    if (!phone.matches) {
+      scene.style.removeProperty('opacity');
+      img.style.removeProperty('transform');
+      return;
+    }
+    target = current = still.matches ? 1 : readProgress();
+    render();
+  };
+
+  document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+  window.addEventListener('resize', onMode);
+  if (phone.addEventListener) phone.addEventListener('change', onMode);
+  if (img.complete) onMode();
+  else img.addEventListener('load', onMode);
 }
 
 function initMarginDecor() {
