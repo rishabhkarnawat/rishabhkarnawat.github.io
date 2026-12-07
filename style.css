@@ -27,27 +27,77 @@
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-/* ── Dusk scenes ─────────────────────────────────────────────── */
-.dusk-field {
+/* ── Sunset backdrop ───────────────────────────────────────────
+   A white page, a fine grid of small dots, and a soft orange sun
+   sitting just below the horizon. Dots near the light turn orange. */
+.dusk {
   position: fixed;
-  top: 0;
+  top: -15vh;
+  bottom: -15vh;
   left: 0;
+  right: 0;
   z-index: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
-/* Halftone: dots printed onto the cream page, held back from the text. */
-.dusk-field--halftone {
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.16) calc(50% - 320px), rgba(0, 0, 0, 0.16) calc(50% + 320px), #000 calc(50% + 460px));
-  mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.16) calc(50% - 320px), rgba(0, 0, 0, 0.16) calc(50% + 320px), #000 calc(50% + 460px));
+.dusk-glow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(15vh - 46vmax);
+  width: 130vmax;
+  height: 92vmax;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 122, 26, 0.34), rgba(255, 150, 70, 0.2) 38%, rgba(255, 196, 140, 0.1) 62%, rgba(255, 255, 255, 0) 100%);
+  filter: blur(8px);
+  animation: dusk-breathe 14s ease-in-out infinite alternate;
+}
+
+.dusk-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(26, 26, 24, 0.16) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: center center;
+  -webkit-mask-image: radial-gradient(ellipse 95% 80% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25) 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 95% 80% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.25) 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
+  mask-composite: intersect;
+}
+
+.dusk-dots--lit {
+  background-image: radial-gradient(circle, rgba(255, 106, 13, 0.9) 1.3px, transparent 1.8px);
+  -webkit-mask-image: radial-gradient(ellipse 60% 52% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(ellipse 60% 52% at 50% 100%, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%), linear-gradient(90deg, #000 calc(50% - 420px), rgba(0, 0, 0, 0.18) calc(50% - 330px), rgba(0, 0, 0, 0.18) calc(50% + 330px), #000 calc(50% + 420px));
+  mask-composite: intersect;
+  animation: dusk-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes dusk-breathe {
+  from { opacity: 0.82; }
+  to { opacity: 1; }
 }
 
 @media (max-width: 640px) {
-  .dusk-field--halftone {
-    -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 14%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.1) 100%);
-    mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 14%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.1) 100%);
+  .dusk-dots {
+    background-size: 18px 18px;
+    opacity: 0.55;
   }
 
+  .dusk-glow {
+    width: 170vmax;
+    height: 110vmax;
+    bottom: calc(15vh - 60vmax);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dusk-glow,
+  .dusk-dots--lit {
+    animation: none;
+  }
 }
 
 * {
