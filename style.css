@@ -3556,17 +3556,18 @@ body.page-home {
 }
 
 @media (max-width: 640px) {
-  /* Name centred as the title, extras centred beneath it */
+  /* Name on the left, Play and Quotes on the right, one line */
   .page-home .top-links {
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
     padding-right: 0;
-    margin-bottom: 22px;
+    margin-bottom: 26px;
   }
 
   .site-name {
-    font-size: 19px;
+    font-size: 17px;
   }
 
   .page-home .block {
