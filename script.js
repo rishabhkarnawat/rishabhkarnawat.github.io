@@ -58,6 +58,7 @@ function initMorningLightToggle() {
 document.addEventListener('DOMContentLoaded', () => {
   initMorningLightToggle();
   initMarginDecor();
+  initFooterScene();
 
   document.querySelectorAll('.project-video-wrap video').forEach((video) => {
     video.muted = true;
@@ -123,6 +124,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initPortfolioAccordions();
 });
+
+/* Footer scene: the page fades into a blue-ink etching of Monument
+   Valley. The ink is drawn on a transparent layer, so it sits on the
+   off-white page and on the morning sky alike. */
+function initFooterScene() {
+  if (document.querySelector('.site-footer')) return;
+  const year = new Date().getFullYear();
+  const footer = document.createElement('footer');
+  footer.className = 'site-footer';
+  footer.innerHTML = `
+    <div class="site-footer-row">
+      <span class="site-footer-name">Rishabh Karnawat</span>
+      <nav class="site-footer-links" aria-label="Elsewhere">
+        <a href="https://x.com/rishabhkio" target="_blank" rel="noopener noreferrer">X</a>
+        <a href="https://github.com/rishabhkarnawat" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/rishabhkarnawat/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://rishabhkarnawat.substack.com/" target="_blank" rel="noopener noreferrer">Substack</a>
+        <a href="mailto:rk.rishabhkarnawat@gmail.com">Email</a>
+      </nav>
+      <span class="site-footer-year">&copy; ${year}</span>
+    </div>
+    <div class="site-footer-scene" aria-hidden="true">
+      <img src="/assets/footer/monument-valley.webp" alt="" loading="lazy" decoding="async">
+    </div>`;
+  document.body.appendChild(footer);
+}
 
 function initMarginDecor() {
   if (window.matchMedia('(max-width: 960px)').matches) {

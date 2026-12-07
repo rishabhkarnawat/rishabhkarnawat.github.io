@@ -53,8 +53,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
   min-height: 100vh;
   padding-top: 12vh;
 }
@@ -2894,5 +2895,93 @@ body.game-open {
 
   .type-result .play-btn {
     margin-left: 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FOOTER SCENE
+   ───────────────────────────────────────────────────────────────── */
+
+.site-footer {
+  position: relative;
+  z-index: 2;
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 72px;
+}
+
+.site-footer-row {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px 28px;
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.site-footer-name {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.site-footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.site-footer-links a:hover {
+  color: var(--text-main);
+}
+
+.site-footer-year {
+  margin-left: auto;
+}
+
+.site-footer-scene {
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 7%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 7%);
+}
+
+.site-footer-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 240px;
+  object-fit: cover;
+  object-position: 62% bottom;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .site-footer {
+    padding-top: 48px;
+  }
+
+  .site-footer-row {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
+  .site-footer-links {
+    order: 3;
+    width: 100%;
+  }
+
+  .site-footer-scene img {
+    min-height: 220px;
+    object-position: 90% bottom;
   }
 }
