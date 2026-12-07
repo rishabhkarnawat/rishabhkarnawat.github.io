@@ -19,9 +19,8 @@ function applyMorningLight(on) {
 
 // Safety net: the inline <head> script applies this before paint, but ensure
 // the class matches the saved preference in case that script didn't run.
-if (isMorningLightOn()) {
-  document.documentElement.classList.add('morning-light');
-}
+// The site is white and orange only now; clear any old morning-light state.
+document.documentElement.classList.remove('morning-light');
 
 function initMorningLightToggle() {
   const on = isMorningLightOn();
@@ -54,7 +53,6 @@ function initMorningLightToggle() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  initMorningLightToggle();
   initDusk();
 
   document.querySelectorAll('.project-video-wrap video').forEach((video) => {
@@ -126,12 +124,10 @@ document.addEventListener('DOMContentLoaded', () => {
    DUSK
    A sunset drawn entirely in dots. The sky is a fixed halftone
    gradient, the sun sits on the horizon, and the water underneath
-   shimmers slowly. Three scenes:
-     halftone  coloured dots on the cream page (default)
-     night     the whole site at dusk, dark
-     band      a cinematic strip across the top of the page
+   shimmers slowly. Orange dots on a white page, held back from the
+   text column so reading always comes first.
    ───────────────────────────────────────────────────────────────── */
-const DUSK_SCENES = ['halftone', 'night', 'band'];
+const DUSK_SCENES = ['halftone'];
 
 function getDuskScene() {
   let scene = document.documentElement.getAttribute('data-scene') || 'halftone';
@@ -169,26 +165,14 @@ function gradientAt(stops, t) {
 const rgbString = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
 
 const DUSK_PALETTES = {
+  // White and orange only: pale peach high in the sky, deepening to a
+  // burnt orange at the horizon, with the sun the strongest orange of all.
   halftone: {
-    sky: [[0, '#4A3F78'], [0.3, '#7B4374'], [0.55, '#C75A5E'], [0.8, '#EC8A48'], [1, '#F4B35A']],
-    water: [[0, '#B6584E'], [0.35, '#6A3A5C'], [1, '#3A3150']],
-    sun: ['#F0A23E', '#D9642E'],
-    alpha: 0.92,
+    sky: [[0, '#FFE3CC'], [0.35, '#FFC291'], [0.7, '#FF9A52'], [1, '#FF7F2A']],
+    water: [[0, '#FF8A3D'], [0.4, '#FFAE73'], [1, '#FFD8B8']],
+    sun: ['#FF6A0D', '#E8540A'],
+    alpha: 1,
     minSize: 0.06,
-  },
-  night: {
-    sky: [[0, '#1E1A3C'], [0.3, '#40275A'], [0.55, '#8E3A5C'], [0.8, '#E0683E'], [1, '#FFB45C']],
-    water: [[0, '#C0583F'], [0.3, '#5A2B52'], [1, '#1C1730']],
-    sun: ['#FFE2A0', '#FFA64A'],
-    alpha: 1,
-    minSize: 0.14,
-  },
-  band: {
-    sky: [[0, '#16132B'], [0.3, '#3A2453'], [0.55, '#8A385A'], [0.8, '#E26A3E'], [1, '#FFB65E']],
-    water: [[0, '#C65C40'], [0.3, '#562A50'], [1, '#14111F']],
-    sun: ['#FFE6A8', '#FFA448'],
-    alpha: 1,
-    minSize: 0.14,
   },
 };
 

@@ -17,7 +17,7 @@
 :root {
   --text-main: #1A1A18;
   --text-muted: rgba(26, 26, 24, 0.6);
-  --bg-color: #F5F4F0;
+  --bg-color: #FFFFFF;
   --accent-color: rgba(26, 26, 24, 0.1);
   --border-color: rgba(26, 26, 24, 0.15);
   --margin-grid-line: rgba(120, 185, 235, 0.4);
@@ -42,62 +42,12 @@
   mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.16) calc(50% - 320px), rgba(0, 0, 0, 0.16) calc(50% + 320px), #000 calc(50% + 460px));
 }
 
-/* Night: the whole site at dusk. */
-html[data-scene="night"] {
-  --bg-color: #0F0C17;
-  --text-main: #F3ECE2;
-  --text-muted: rgba(243, 236, 226, 0.66);
-  --accent-color: rgba(243, 236, 226, 0.1);
-  --border-color: rgba(243, 236, 226, 0.16);
-}
-
-html[data-scene="night"] .dusk-field--night {
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.13) calc(50% - 320px), rgba(0, 0, 0, 0.13) calc(50% + 320px), #000 calc(50% + 460px));
-  mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.13) calc(50% - 320px), rgba(0, 0, 0, 0.13) calc(50% + 320px), #000 calc(50% + 460px));
-}
-
-html[data-scene="night"] .social-link[aria-label="GitHub"] path,
-html[data-scene="night"] .social-link[aria-label="X"] path {
-  fill: #F3ECE2;
-}
-
-html[data-scene="night"] .light-toggle {
-  display: none;
-}
-
-html[data-scene="night"] .paper-grain {
-  mix-blend-mode: screen;
-  opacity: 0.25;
-}
-
-/* Band: one cinematic strip across the top, then the cream page. */
-html[data-scene="band"] .dusk-field--band {
-  position: absolute;
-}
-
-html[data-scene="band"] body::before {
-  content: none;
-}
-
-html[data-scene="band"] body {
-  padding-top: calc(var(--dusk-h, 520px) + 24px);
-}
-
-html[data-scene="band"] .light-toggle {
-  color: rgba(255, 240, 220, 0.8);
-  border-color: rgba(255, 240, 220, 0.3);
-}
-
 @media (max-width: 640px) {
-  .dusk-field--halftone,
-  html[data-scene="night"] .dusk-field--night {
+  .dusk-field--halftone {
     -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 14%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.1) 100%);
     mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 14%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.1) 100%);
   }
 
-  html[data-scene="band"] body {
-    padding-top: calc(var(--dusk-h, 320px) - 12px);
-  }
 }
 
 * {
@@ -2438,29 +2388,29 @@ body.quotes-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  color: #FFF4E2;
+  border: 1px solid rgba(232, 84, 10, 0.18);
+  color: #FFFFFF;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 26px;
   font-style: italic;
   letter-spacing: 0.02em;
-  background-color: #2A1E3A;
+  background-color: #FFF3E8;
   background-image:
-    radial-gradient(circle, rgba(255, 214, 150, 0.55) 0.9px, transparent 1.3px),
-    radial-gradient(circle at 50% 112%, #F6B15C 0%, #E06A3C 30%, #8C3B5A 58%, #2A1E3A 86%);
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 0.9px, transparent 1.3px),
+    radial-gradient(circle at 50% 115%, #E8540A 0%, #FF7F2A 30%, #FFB27A 58%, #FFE3CC 86%);
   background-size: 5px 5px, 100% 100%;
 }
 
 .tweet-tile span {
-  text-shadow: 0 1px 8px rgba(40, 20, 30, 0.5);
+  text-shadow: 0 1px 6px rgba(160, 60, 0, 0.35);
 }
 
 .tweet-tile--dusk {
   font-size: 20px;
   font-style: normal;
   background-image:
-    radial-gradient(circle, rgba(255, 230, 190, 0.5) 0.9px, transparent 1.3px),
-    linear-gradient(180deg, #3C2A55 0%, #A2465A 55%, #F09A4E 100%);
+    radial-gradient(circle, rgba(255, 255, 255, 0.5) 0.9px, transparent 1.3px),
+    linear-gradient(180deg, #FFE3CC 0%, #FF9A52 55%, #E8540A 100%);
 }
 
 .tweet-tile--night {
@@ -2468,8 +2418,8 @@ body.quotes-open {
   font-size: 17px;
   font-style: normal;
   background-image:
-    radial-gradient(circle, rgba(255, 220, 160, 0.42) 0.9px, transparent 1.3px),
-    radial-gradient(circle at 70% 85%, #F0A04E 0%, #7A3552 34%, #191427 74%);
+    radial-gradient(circle, rgba(255, 255, 255, 0.5) 0.9px, transparent 1.3px),
+    radial-gradient(circle at 70% 85%, #E8540A 0%, #FF8A3D 34%, #FFD2AE 74%);
 }
 
 .tweet-card-body {
