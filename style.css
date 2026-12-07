@@ -24,46 +24,79 @@
   --margin-grid-highlight: rgba(120, 185, 235, 0.3);
   --margin-grid-size: 22px;
   --margin-grid-spotlight: 150px;
-  --contour-line: rgba(70, 62, 48, 0.085);
-  --contour-index: rgba(70, 62, 48, 0.17);
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-html.morning-light {
-  --contour-line: rgba(92, 70, 40, 0.11);
-  --contour-index: rgba(92, 70, 40, 0.2);
-}
-
-/* Contour field + paper grain sit between the page colour layers
-   (body::before / ::after) and the content column. The canvas fades
-   toward the text column so the lines never fight the reading. */
-.contour-field {
+/* ── Dusk scenes ─────────────────────────────────────────────── */
+.dusk-field {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 0;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 440px), rgba(0, 0, 0, 0.32) calc(50% - 300px), rgba(0, 0, 0, 0.32) calc(50% + 300px), #000 calc(50% + 440px));
-  mask-image: linear-gradient(90deg, #000 calc(50% - 440px), rgba(0, 0, 0, 0.32) calc(50% - 300px), rgba(0, 0, 0, 0.32) calc(50% + 300px), #000 calc(50% + 440px));
 }
 
-.paper-grain {
-  position: fixed;
-  top: -15vh;
-  bottom: -15vh;
-  left: 0;
-  right: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.5;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.31 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Halftone: dots printed onto the cream page, held back from the text. */
+.dusk-field--halftone {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.16) calc(50% - 320px), rgba(0, 0, 0, 0.16) calc(50% + 320px), #000 calc(50% + 460px));
+  mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.16) calc(50% - 320px), rgba(0, 0, 0, 0.16) calc(50% + 320px), #000 calc(50% + 460px));
+}
+
+/* Night: the whole site at dusk. */
+html[data-scene="night"] {
+  --bg-color: #0F0C17;
+  --text-main: #F3ECE2;
+  --text-muted: rgba(243, 236, 226, 0.66);
+  --accent-color: rgba(243, 236, 226, 0.1);
+  --border-color: rgba(243, 236, 226, 0.16);
+}
+
+html[data-scene="night"] .dusk-field--night {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.13) calc(50% - 320px), rgba(0, 0, 0, 0.13) calc(50% + 320px), #000 calc(50% + 460px));
+  mask-image: linear-gradient(90deg, #000 calc(50% - 460px), rgba(0, 0, 0, 0.13) calc(50% - 320px), rgba(0, 0, 0, 0.13) calc(50% + 320px), #000 calc(50% + 460px));
+}
+
+html[data-scene="night"] .social-link[aria-label="GitHub"] path,
+html[data-scene="night"] .social-link[aria-label="X"] path {
+  fill: #F3ECE2;
+}
+
+html[data-scene="night"] .light-toggle {
+  display: none;
+}
+
+html[data-scene="night"] .paper-grain {
+  mix-blend-mode: screen;
+  opacity: 0.25;
+}
+
+/* Band: one cinematic strip across the top, then the cream page. */
+html[data-scene="band"] .dusk-field--band {
+  position: absolute;
+}
+
+html[data-scene="band"] body::before {
+  content: none;
+}
+
+html[data-scene="band"] body {
+  padding-top: calc(var(--dusk-h, 520px) + 24px);
+}
+
+html[data-scene="band"] .light-toggle {
+  color: rgba(255, 240, 220, 0.8);
+  border-color: rgba(255, 240, 220, 0.3);
 }
 
 @media (max-width: 640px) {
-  .contour-field {
-    -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.55) 100%);
-    mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.55) 100%);
+  .dusk-field--halftone,
+  html[data-scene="night"] .dusk-field--night {
+    -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 14%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.1) 100%);
+    mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 14%, rgba(0, 0, 0, 0.1) 26%, rgba(0, 0, 0, 0.1) 100%);
+  }
+
+  html[data-scene="band"] body {
+    padding-top: calc(var(--dusk-h, 320px) - 12px);
   }
 }
 
@@ -2356,211 +2389,131 @@ body.quotes-open {
 
 
 /* ─────────────────────────────────────────────────────────────────
-   MOMENTS ON X
-   A ledger: the number leads, the words follow.
+   ON X — tweet cards, same rhythm as a writing list: a small image,
+   a short title, one line of context. No numbers.
    ───────────────────────────────────────────────────────────────── */
 
-.moment-list {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid var(--border-color);
-  transition: opacity 0.18s ease;
+.section-lede {
+  margin: -6px 0 22px;
+  font-size: 14.5px;
+  text-align: left;
 }
 
-.moment-list.is-sorting {
-  opacity: 0;
-}
-
-.moment {
-  position: relative;
+.tweet-grid {
   display: grid;
-  grid-template-columns: 76px 1fr 18px;
-  align-items: baseline;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 28px;
+}
+
+.tweet-card {
+  display: flex;
   gap: 14px;
-  padding: 14px 0 13px;
-  border-bottom: 1px solid var(--border-color);
+  align-items: flex-start;
   text-decoration: none;
   color: inherit;
   -webkit-tap-highlight-color: transparent;
 }
 
-.moment::before {
-  content: '';
-  position: absolute;
-  inset: 0 -12px;
-  border-radius: 6px;
-  background: rgba(26, 26, 24, 0.035);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  pointer-events: none;
+.tweet-thumb {
+  flex: 0 0 58px;
+  width: 58px;
+  height: 58px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 6px 16px rgba(51, 40, 30, 0.14), 0 1px 2px rgba(51, 40, 30, 0.1);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-@media (hover: hover) {
-  .moment:hover::before {
-    opacity: 1;
-  }
-
-  .moment:hover .moment-arrow {
-    opacity: 1;
-    transform: translate(2px, -2px);
-  }
+.tweet-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
 }
 
-.moment:focus-visible {
-  outline: 2px solid rgba(26, 26, 24, 0.35);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.moment-stat {
+.tweet-tile {
   display: flex;
-  flex-direction: column;
-  gap: 1px;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  color: #FFF4E2;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 26px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  background-color: #2A1E3A;
+  background-image:
+    radial-gradient(circle, rgba(255, 214, 150, 0.55) 0.9px, transparent 1.3px),
+    radial-gradient(circle at 50% 112%, #F6B15C 0%, #E06A3C 30%, #8C3B5A 58%, #2A1E3A 86%);
+  background-size: 5px 5px, 100% 100%;
 }
 
-.moment-stat-num {
+.tweet-tile span {
+  text-shadow: 0 1px 8px rgba(40, 20, 30, 0.5);
+}
+
+.tweet-tile--dusk {
+  font-size: 20px;
+  font-style: normal;
+  background-image:
+    radial-gradient(circle, rgba(255, 230, 190, 0.5) 0.9px, transparent 1.3px),
+    linear-gradient(180deg, #3C2A55 0%, #A2465A 55%, #F09A4E 100%);
+}
+
+.tweet-tile--night {
   font-family: var(--mono);
   font-size: 17px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  color: var(--text-main);
-  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  background-image:
+    radial-gradient(circle, rgba(255, 220, 160, 0.42) 0.9px, transparent 1.3px),
+    radial-gradient(circle at 70% 85%, #F0A04E 0%, #7A3552 34%, #191427 74%);
 }
 
-.moment-stat-label {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.moment-body {
+.tweet-card-body {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
+  padding-top: 1px;
 }
 
-.moment-text {
-  font-size: 15px;
+.tweet-card-title {
+  font-size: 14.5px;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.35;
   color: var(--text-main);
+}
+
+.tweet-card-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.moment-meta {
-  font-size: 12.5px;
-  line-height: 1.4;
-  color: var(--text-muted);
-}
+@media (hover: hover) {
+  .tweet-card:hover .tweet-thumb {
+    transform: translateY(-2px) rotate(-2deg);
+    box-shadow: 0 10px 22px rgba(51, 40, 30, 0.2), 0 1px 2px rgba(51, 40, 30, 0.1);
+  }
 
-.moment-arrow {
-  font-size: 13px;
-  color: var(--text-muted);
-  opacity: 0.35;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  justify-self: end;
-}
-
-.moments-summary {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  margin-bottom: 28px;
-  background: var(--border-color);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.moments-figure {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 14px 14px 12px;
-  background: var(--bg-color);
-  font-size: 12px;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
-html.morning-light .moments-figure {
-  background: rgba(255, 255, 255, 0.45);
-}
-
-.moments-figure span {
-  font-family: var(--mono);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  color: var(--text-main);
-}
-
-.moments-sort {
-  display: inline-flex;
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 18px;
-  border-radius: 999px;
-  background: var(--accent-color);
-}
-
-.moments-sort-btn {
-  padding: 6px 14px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.moments-sort-btn[aria-pressed="true"] {
-  background: var(--text-main);
-  color: var(--bg-color);
-}
-
-.moments-note {
-  margin-top: 24px;
-  font-size: 13px;
-  text-align: left;
+  .tweet-card:hover .tweet-card-title {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
 }
 
 @media (max-width: 640px) {
-  .moment {
-    grid-template-columns: 62px 1fr;
-    gap: 12px;
-  }
-
-  .moment-arrow {
-    display: none;
-  }
-
-  .moment-stat-num {
-    font-size: 15px;
-  }
-
-  .moment::before {
-    inset: 0 -8px;
-  }
-
-  .moments-figure {
-    padding: 12px 10px 10px;
-    font-size: 11px;
-  }
-
-  .moments-figure span {
-    font-size: 18px;
+  .tweet-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
   }
 }
 

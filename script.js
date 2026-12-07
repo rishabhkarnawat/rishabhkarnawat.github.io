@@ -55,7 +55,7 @@ function initMorningLightToggle() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initMorningLightToggle();
-  initContours();
+  initDusk();
 
   document.querySelectorAll('.project-video-wrap video').forEach((video) => {
     video.muted = true;
@@ -123,249 +123,289 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /* ─────────────────────────────────────────────────────────────────
-   CONTOUR FIELD
-   A slow topographic map drawn behind the page. A 3D noise field is
-   sampled on a coarse grid and traced with marching squares. The
-   cursor presses a soft hill into the field, and a click sends a ring
-   outward through the lines.
+   DUSK
+   A sunset drawn entirely in dots. The sky is a fixed halftone
+   gradient, the sun sits on the horizon, and the water underneath
+   shimmers slowly. Three scenes:
+     halftone  coloured dots on the cream page (default)
+     night     the whole site at dusk, dark
+     band      a cinematic strip across the top of the page
    ───────────────────────────────────────────────────────────────── */
-const ContourNoise = (() => {
-  const p = new Uint8Array(512);
-  const base = [];
-  for (let i = 0; i < 256; i += 1) base.push(i);
-  let seed = 1337;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-  for (let i = 255; i > 0; i -= 1) {
-    const j = Math.floor(rand() * (i + 1));
-    [base[i], base[j]] = [base[j], base[i]];
+const DUSK_SCENES = ['halftone', 'night', 'band'];
+
+function getDuskScene() {
+  let scene = document.documentElement.getAttribute('data-scene') || 'halftone';
+  try {
+    const fromUrl = new URLSearchParams(window.location.search).get('scene');
+    if (fromUrl && DUSK_SCENES.includes(fromUrl)) scene = fromUrl;
+  } catch (err) {
+    /* ignore */
   }
-  for (let i = 0; i < 512; i += 1) p[i] = base[i & 255];
+  document.documentElement.setAttribute('data-scene', scene);
+  return scene;
+}
 
-  const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-  const lerp = (a, b, t) => a + t * (b - a);
-  const grad = (h, x, y, z) => {
-    const g = h & 15;
-    const u = g < 8 ? x : y;
-    const v = g < 4 ? y : g === 12 || g === 14 ? x : z;
-    return ((g & 1) ? -u : u) + ((g & 2) ? -v : v);
-  };
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
 
-  return function noise3(x, y, z) {
-    const X = Math.floor(x) & 255;
-    const Y = Math.floor(y) & 255;
-    const Z = Math.floor(z) & 255;
-    x -= Math.floor(x);
-    y -= Math.floor(y);
-    z -= Math.floor(z);
-    const u = fade(x);
-    const v = fade(y);
-    const w = fade(z);
-    const A = p[X] + Y;
-    const AA = p[A] + Z;
-    const AB = p[A + 1] + Z;
-    const B = p[X + 1] + Y;
-    const BA = p[B] + Z;
-    const BB = p[B + 1] + Z;
-    return lerp(
-      lerp(lerp(grad(p[AA], x, y, z), grad(p[BA], x - 1, y, z), u),
-        lerp(grad(p[AB], x, y - 1, z), grad(p[BB], x - 1, y - 1, z), u), v),
-      lerp(lerp(grad(p[AA + 1], x, y, z - 1), grad(p[BA + 1], x - 1, y, z - 1), u),
-        lerp(grad(p[AB + 1], x, y - 1, z - 1), grad(p[BB + 1], x - 1, y - 1, z - 1), u), v),
-      w
-    );
-  };
-})();
+function mixRgb(a, b, t) {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
 
-function initContours() {
+function gradientAt(stops, t) {
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < stops.length; i += 1) {
+    if (t <= stops[i][0]) {
+      const [p0, c0] = stops[i - 1];
+      const [p1, c1] = stops[i];
+      return mixRgb(c0, c1, (t - p0) / (p1 - p0 || 1));
+    }
+  }
+  return stops[stops.length - 1][1];
+}
+
+const rgbString = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
+
+const DUSK_PALETTES = {
+  halftone: {
+    sky: [[0, '#4A3F78'], [0.3, '#7B4374'], [0.55, '#C75A5E'], [0.8, '#EC8A48'], [1, '#F4B35A']],
+    water: [[0, '#B6584E'], [0.35, '#6A3A5C'], [1, '#3A3150']],
+    sun: ['#F0A23E', '#D9642E'],
+    alpha: 0.92,
+    minSize: 0.06,
+  },
+  night: {
+    sky: [[0, '#1E1A3C'], [0.3, '#40275A'], [0.55, '#8E3A5C'], [0.8, '#E0683E'], [1, '#FFB45C']],
+    water: [[0, '#C0583F'], [0.3, '#5A2B52'], [1, '#1C1730']],
+    sun: ['#FFE2A0', '#FFA64A'],
+    alpha: 1,
+    minSize: 0.14,
+  },
+  band: {
+    sky: [[0, '#16132B'], [0.3, '#3A2453'], [0.55, '#8A385A'], [0.8, '#E26A3E'], [1, '#FFB65E']],
+    water: [[0, '#C65C40'], [0.3, '#562A50'], [1, '#14111F']],
+    sun: ['#FFE6A8', '#FFA448'],
+    alpha: 1,
+    minSize: 0.14,
+  },
+};
+
+function initDusk() {
+  const scene = getDuskScene();
+  const pal = DUSK_PALETTES[scene];
+  const sky = pal.sky.map(([p, c]) => [p, hexToRgb(c)]);
+  const water = pal.water.map(([p, c]) => [p, hexToRgb(c)]);
+  const sunTop = hexToRgb(pal.sun[0]);
+  const sunBottom = hexToRgb(pal.sun[1]);
+
   const canvas = document.createElement('canvas');
-  canvas.className = 'contour-field';
+  canvas.className = `dusk-field dusk-field--${scene}`;
   canvas.setAttribute('aria-hidden', 'true');
   const grain = document.createElement('div');
   grain.className = 'paper-grain';
   grain.setAttribute('aria-hidden', 'true');
   document.body.prepend(canvas, grain);
-
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
+  const skyLayer = document.createElement('canvas');
+  const skyCtx = skyLayer.getContext('2d');
+
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const LEVEL_STEP = 0.075;
-  const NOISE_SCALE = 1 / 340;
-  let step = 12;
-  let cols = 0;
-  let rows = 0;
-  let field = new Float32Array(0);
-  let width = 0;
-  let height = 0;
+  const SKY_LEVELS = 40;
+  const WATER_LEVELS = 24;
+  const SUN_LEVELS = 8;
+  const skyColors = [];
+  const waterColors = [];
+  const sunColors = [];
+  for (let i = 0; i < SKY_LEVELS; i += 1) skyColors.push(rgbString(gradientAt(sky, i / (SKY_LEVELS - 1)), pal.alpha));
+  for (let i = 0; i < WATER_LEVELS; i += 1) waterColors.push(rgbString(gradientAt(water, i / (WATER_LEVELS - 1)), pal.alpha));
+  for (let i = 0; i < SUN_LEVELS; i += 1) sunColors.push(rgbString(mixRgb(sunTop, sunBottom, i / (SUN_LEVELS - 1)), 1));
+
+  let W = 0;
+  let H = 0;
   let dpr = 1;
-  let time = Math.random() * 100;
-  let lastFrame = 0;
-  let running = true;
-  let colors = readColors();
-  let colorCheck = 0;
+  let step = 8;
+  let horizon = 0;
+  let sun = { x: 0, y: 0, r: 0 };
+  let time = 0;
+  let last = 0;
+  let running = !reduceMotion;
 
-  const pointer = { x: -9999, y: -9999, tx: -9999, ty: -9999, strength: 0, target: 0 };
-  const ripples = [];
+  const hash = (i, j) => {
+    const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
 
-  function readColors() {
-    const styles = getComputedStyle(document.documentElement);
-    return {
-      line: styles.getPropertyValue('--contour-line').trim() || 'rgba(26,26,24,0.08)',
-      index: styles.getPropertyValue('--contour-index').trim() || 'rgba(26,26,24,0.16)',
-    };
-  }
-
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    width = window.innerWidth;
-    height = window.innerHeight;
-    step = width < 640 ? 14 : 12;
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    cols = Math.ceil(width / step) + 1;
-    rows = Math.ceil(height / step) + 1;
-    field = new Float32Array(cols * rows);
-    draw();
-  }
-
-  function sample() {
-    const now = performance.now();
-    pointer.x += (pointer.tx - pointer.x) * 0.12;
-    pointer.y += (pointer.ty - pointer.y) * 0.12;
-    pointer.strength += (pointer.target - pointer.strength) * 0.06;
-
-    for (let i = ripples.length - 1; i >= 0; i -= 1) {
-      if (now - ripples[i].t0 > 2600) ripples.splice(i, 1);
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    if (scene === 'band') {
+      H = Math.round(Math.max(320, Math.min(window.innerHeight * 0.58, 560)));
+    } else {
+      H = window.innerHeight;
     }
+    step = W < 640 ? 7 : 8;
+    horizon = Math.round((scene === 'band' ? 0.7 : 0.72) * H / step) * step;
+
+    const narrow = W < 960;
+    const sunX = scene === 'band' || narrow ? 0.5 : 0.82;
+    sun = {
+      x: W * sunX,
+      y: horizon,
+      r: Math.min(W, H) * (scene === 'band' ? 0.2 : narrow ? 0.2 : 0.13),
+    };
+
+    for (const c of [canvas, skyLayer]) {
+      c.width = Math.round(W * dpr);
+      c.height = Math.round(H * dpr);
+    }
+    canvas.style.width = `${W}px`;
+    canvas.style.height = `${H}px`;
+    document.documentElement.style.setProperty('--dusk-h', `${H}px`);
+    paintSky();
+    paintFrame();
+  }
+
+  function paintSky() {
+    const buckets = new Map();
+    const add = (key, color, x, y, r) => {
+      let b = buckets.get(key);
+      if (!b) {
+        b = { color, path: new Path2D() };
+        buckets.set(key, b);
+      }
+      b.path.moveTo(x + r, y);
+      b.path.arc(x, y, r, 0, Math.PI * 2);
+    };
+
+    const glowR = sun.r * 3.2;
+    const cols = Math.ceil(W / step) + 1;
+    const rows = Math.round(horizon / step);
 
     for (let j = 0; j < rows; j += 1) {
-      const y = j * step;
+      const y = j * step + step / 2;
+      const v = y / horizon;
       for (let i = 0; i < cols; i += 1) {
-        const x = i * step;
-        let v = ContourNoise(x * NOISE_SCALE, y * NOISE_SCALE, time)
-          + 0.45 * ContourNoise(x * NOISE_SCALE * 2.1, y * NOISE_SCALE * 2.1, time * 1.3 + 40);
+        const x = i * step + step / 2;
+        const dx = x - sun.x;
+        const dy = y - sun.y;
+        const d = Math.sqrt(dx * dx + dy * dy);
 
-        if (pointer.strength > 0.01) {
-          const dx = x - pointer.x;
-          const dy = y - pointer.y;
-          v += 0.32 * pointer.strength * Math.exp(-(dx * dx + dy * dy) / 14000);
+        if (d < sun.r) {
+          // Sun disk, with the classic cut stripes across its lower half.
+          const k = (y - (sun.y - sun.r * 0.55)) / (sun.r * 0.55);
+          if (k > 0) {
+            const gap = k > 0.6 ? 2 : 1;
+            if (j % 4 < gap) continue;
+          }
+          const level = Math.round(((y - (sun.y - sun.r)) / sun.r) * 0.5 * (SUN_LEVELS - 1));
+          add(`s${level}`, sunColors[Math.max(0, Math.min(SUN_LEVELS - 1, level))], x, y, step * 0.46);
+          continue;
         }
 
-        for (let r = 0; r < ripples.length; r += 1) {
-          const rp = ripples[r];
-          const age = (now - rp.t0) / 1000;
-          const radius = age * 260;
-          const dx = x - rp.x;
-          const dy = y - rp.y;
-          const d = Math.sqrt(dx * dx + dy * dy) - radius;
-          v += 0.22 * Math.exp(-age * 1.6) * Math.exp(-(d * d) / 1800);
+        const glow = Math.exp(-(d * d) / (2 * glowR * glowR));
+        let size = pal.minSize + 0.5 * Math.pow(v, 1.8) + 0.45 * glow;
+
+        if (scene !== 'halftone' && v < 0.5 && hash(i, j) < 0.018) {
+          // Early stars.
+          add('star', 'rgba(255,240,220,0.9)', x, y, step * 0.16 + hash(j, i) * step * 0.1);
+          continue;
         }
 
-        field[j * cols + i] = v;
+        size = Math.min(size, 0.94);
+        if (size < 0.08) continue;
+        const tone = Math.min(1, v * 0.92 + glow * 0.25);
+        const level = Math.round(tone * (SKY_LEVELS - 1));
+        add(`k${level}`, skyColors[level], x, y, step * 0.5 * size);
       }
     }
+
+    skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    skyCtx.clearRect(0, 0, W, H);
+    if (scene === 'band') {
+      skyCtx.fillStyle = '#0F0C17';
+      skyCtx.fillRect(0, 0, W, H);
+    }
+    buckets.forEach((b) => {
+      skyCtx.fillStyle = b.color;
+      skyCtx.fill(b.path);
+    });
   }
 
-  function draw() {
-    if (!cols) return;
-    sample();
+  function paintFrame() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(skyLayer, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-    ctx.lineWidth = 1;
-    ctx.lineJoin = 'round';
 
-    const minLevel = -1.2;
-    const levelCount = Math.ceil(2.4 / LEVEL_STEP);
-    const normal = new Path2D();
-    const index = new Path2D();
+    const buckets = new Map();
+    const add = (key, color, x, y, r) => {
+      let b = buckets.get(key);
+      if (!b) {
+        b = { color, path: new Path2D() };
+        buckets.set(key, b);
+      }
+      b.path.moveTo(x + r, y);
+      b.path.arc(x, y, r, 0, Math.PI * 2);
+    };
 
-    for (let j = 0; j < rows - 1; j += 1) {
-      for (let i = 0; i < cols - 1; i += 1) {
-        const a = field[j * cols + i];
-        const b = field[j * cols + i + 1];
-        const c = field[(j + 1) * cols + i + 1];
-        const d = field[(j + 1) * cols + i];
-        const lo = Math.min(a, b, c, d);
-        const hi = Math.max(a, b, c, d);
-        const first = Math.ceil((lo - minLevel) / LEVEL_STEP);
-        const last = Math.floor((hi - minLevel) / LEVEL_STEP);
-        if (last < first) continue;
-        const x0 = i * step;
-        const y0 = j * step;
+    const cols = Math.ceil(W / step) + 1;
+    const startRow = Math.round(horizon / step);
+    const rows = Math.ceil(H / step);
+    const t = time;
 
-        for (let k = Math.max(first, 0); k <= Math.min(last, levelCount); k += 1) {
-          const t = minLevel + k * LEVEL_STEP;
-          const path = k % 5 === 0 ? index : normal;
-          const pts = [];
-          if ((a < t) !== (b < t)) pts.push(x0 + step * (t - a) / (b - a), y0);
-          if ((b < t) !== (c < t)) pts.push(x0 + step, y0 + step * (t - b) / (c - b));
-          if ((d < t) !== (c < t)) pts.push(x0 + step * (t - d) / (c - d), y0 + step);
-          if ((a < t) !== (d < t)) pts.push(x0, y0 + step * (t - a) / (d - a));
-          if (pts.length >= 4) {
-            path.moveTo(pts[0], pts[1]);
-            path.lineTo(pts[2], pts[3]);
-          }
-          if (pts.length === 8) {
-            path.moveTo(pts[4], pts[5]);
-            path.lineTo(pts[6], pts[7]);
-          }
+    for (let j = startRow; j < rows; j += 1) {
+      const y = j * step + step / 2;
+      const w = (y - horizon) / Math.max(1, H - horizon);
+      const spread = sun.r * (0.9 + w * 1.6);
+      for (let i = 0; i < cols; i += 1) {
+        const x = i * step + step / 2;
+        const dx = x - sun.x;
+        const reflect = Math.exp(-(dx * dx) / (2 * spread * spread));
+        const shimmer = 0.5 + 0.5 * Math.sin(x * 0.05 + t * 1.3 + j * 1.9) * Math.cos(x * 0.017 - t * 0.6 + j * 0.7);
+        const wave = 0.5 + 0.5 * Math.sin(x * 0.012 + j * 0.55 - t * 0.8);
+
+        if (reflect * shimmer > 0.34) {
+          const level = Math.min(SUN_LEVELS - 1, 2 + Math.round(w * 5));
+          add(`s${level}`, sunColors[level], x, y, step * 0.5 * Math.min(0.9, 0.3 + reflect * shimmer * 0.7));
+          continue;
         }
+
+        const size = (pal.minSize + 0.22 * (1 - w) * wave + reflect * 0.35 * shimmer) * (scene === 'band' ? 1 - w * 0.55 : 1);
+        if (size < 0.1) continue;
+        const level = Math.min(WATER_LEVELS - 1, Math.round(w * (WATER_LEVELS - 1)));
+        add(`w${level}`, waterColors[level], x, y, step * 0.5 * Math.min(size, 0.85));
       }
     }
 
-    ctx.strokeStyle = colors.line;
-    ctx.stroke(normal);
-    ctx.strokeStyle = colors.index;
-    ctx.lineWidth = 1.15;
-    ctx.stroke(index);
+    buckets.forEach((b) => {
+      ctx.fillStyle = b.color;
+      ctx.fill(b.path);
+    });
   }
 
   function frame(now) {
     if (!running) return;
     requestAnimationFrame(frame);
-    if (now - lastFrame < 40) return;
-    const delta = Math.min(now - lastFrame, 100);
-    lastFrame = now;
-    time += delta * 0.000035;
-    colorCheck += 1;
-    if (colorCheck % 20 === 0) colors = readColors();
-    draw();
+    if (now - last < 50) return;
+    const delta = Math.min(now - last, 120);
+    last = now;
+    time += delta * 0.001;
+    paintFrame();
   }
 
-  const isInteractive = (target) =>
-    target instanceof Element && target.closest('a, button, input, textarea, select, [role="dialog"], .quotes-modal, .game-modal');
-
-  window.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    if (pointer.tx < -9000) {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-    }
-    pointer.tx = event.clientX;
-    pointer.ty = event.clientY;
-    pointer.target = 1;
-  }, { passive: true });
-
-  document.addEventListener('mouseleave', () => {
-    pointer.target = 0;
-  });
-
-  window.addEventListener('pointerdown', (event) => {
-    if (isInteractive(event.target)) return;
-    ripples.push({ x: event.clientX, y: event.clientY, t0: performance.now() });
-    if (ripples.length > 4) ripples.shift();
-    if (reduceMotion) draw();
-  }, { passive: true });
-
   let resizeTimer = 0;
+  let lastWidth = window.innerWidth;
   window.addEventListener('resize', () => {
+    // Mobile browsers fire resize when the toolbar shows or hides; only
+    // re-layout on a real width change to avoid the scene jumping.
+    if (scene !== 'band' && window.innerWidth === lastWidth && Math.abs(window.innerHeight - H) < 120) return;
+    lastWidth = window.innerWidth;
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(resize, 120);
+    resizeTimer = setTimeout(layout, 150);
   });
 
   document.addEventListener('visibilitychange', () => {
@@ -373,18 +413,8 @@ function initContours() {
     if (running) requestAnimationFrame(frame);
   });
 
-  // Morning light changes the line colour; redraw promptly when it toggles.
-  new MutationObserver(() => {
-    colors = readColors();
-    draw();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-
-  resize();
-  if (reduceMotion) {
-    running = false;
-  } else {
-    requestAnimationFrame(frame);
-  }
+  layout();
+  if (running) requestAnimationFrame(frame);
 }
 
 function initMarginDecor() {
