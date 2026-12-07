@@ -57,8 +57,6 @@ function initMorningLightToggle() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initMorningLightToggle();
-  initMarginDecor();
-  initSceneBackground();
 
   document.querySelectorAll('.project-video-wrap video').forEach((video) => {
     video.muted = true;
