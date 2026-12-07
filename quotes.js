@@ -24,6 +24,7 @@
     { text: "Inaction holds more people back than incompetence ever could.", author: "Rishabh Karnawat" },
     { text: "Someone once asked me, 'Is it the journey or the destination?' It is the company.", author: "Rishabh Karnawat" },
   ];
+  window.SITE_QUOTES = QUOTES;
 
   const BOARD_ICON =
     '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1" fill="currentColor"/><rect x="3" y="10" width="18" height="4" rx="1" fill="currentColor"/><rect x="3" y="16" width="18" height="4" rx="1" fill="currentColor"/></svg>';

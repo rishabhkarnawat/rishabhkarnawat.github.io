@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moments — Rishabh Karnawat</title>
+  <meta name="description" content="Posts by Rishabh Karnawat on X that travelled furthest, and the ones people saved most.">
+  <meta name="author" content="Rishabh Karnawat">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Moments — Rishabh Karnawat">
+  <meta property="og:description" content="Posts on X that travelled furthest, and the ones people saved most.">
+  <meta property="og:image" content="../darkmode.png">
+  <link rel="icon" type="image/png" href="../darkmode.png">
+  <link rel="stylesheet" href="../style.css?v=20261207">
+  <script>try{if(localStorage.getItem('morning-light')==='on')document.documentElement.classList.add('morning-light');}catch(e){}</script>
+</head>
+
+<body class="page-secondary">
+  <div class="container fade-in">
+    <a href="../" class="back-link">&larr; Back to home</a>
+
+    <header class="page-header">
+      <h1 class="page-title">Moments</h1>
+      <p class="page-desc">The posts on X that travelled furthest, and the ones people saved to come back to.
+        Views tell you how far something spread. Saves tell you whether it stayed with anyone.</p>
+    </header>
+
+    <main>
+      <div class="moments-summary" data-moments-summary></div>
+
+      <div class="moments-sort" role="group" aria-label="Sort moments">
+        <button type="button" class="moments-sort-btn" data-moments-sort="views" aria-pressed="true">Most viewed</button>
+        <button type="button" class="moments-sort-btn" data-moments-sort="saves" aria-pressed="false">Most saved</button>
+      </div>
+
+      <div class="moment-list" data-moments-list></div>
+
+      <p class="moments-note">Numbers as of <span data-moments-snapshot></span>. Follow along at
+        <a href="https://x.com/rishabhkio" target="_blank" rel="noopener noreferrer" class="arc-link">@rishabhkio</a>.</p>
+    </main>
+  </div>
+  <script src="../script.js?v=20261207"></script>
+  <script src="moments.js?v=1"></script>
+</body>
+
+</html>

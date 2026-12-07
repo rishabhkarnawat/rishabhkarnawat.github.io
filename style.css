@@ -6,6 +6,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('https://cdn.jsdelivr.net/npm/geist@1.7.2/dist/fonts/geist-mono/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --text-main: #1A1A18;
   --text-muted: rgba(26, 26, 24, 0.6);
@@ -16,6 +24,47 @@
   --margin-grid-highlight: rgba(120, 185, 235, 0.3);
   --margin-grid-size: 22px;
   --margin-grid-spotlight: 150px;
+  --contour-line: rgba(70, 62, 48, 0.085);
+  --contour-index: rgba(70, 62, 48, 0.17);
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html.morning-light {
+  --contour-line: rgba(92, 70, 40, 0.11);
+  --contour-index: rgba(92, 70, 40, 0.2);
+}
+
+/* Contour field + paper grain sit between the page colour layers
+   (body::before / ::after) and the content column. The canvas fades
+   toward the text column so the lines never fight the reading. */
+.contour-field {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 440px), rgba(0, 0, 0, 0.32) calc(50% - 300px), rgba(0, 0, 0, 0.32) calc(50% + 300px), #000 calc(50% + 440px));
+  mask-image: linear-gradient(90deg, #000 calc(50% - 440px), rgba(0, 0, 0, 0.32) calc(50% - 300px), rgba(0, 0, 0, 0.32) calc(50% + 300px), #000 calc(50% + 440px));
+}
+
+.paper-grain {
+  position: fixed;
+  top: -15vh;
+  bottom: -15vh;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.31 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 640px) {
+  .contour-field {
+    -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.55) 100%);
+    mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.55) 30%, rgba(0, 0, 0, 0.55) 100%);
+  }
 }
 
 * {
@@ -2305,3 +2354,412 @@ body.quotes-open {
   }
 }
 
+
+/* ─────────────────────────────────────────────────────────────────
+   MOMENTS ON X
+   A ledger: the number leads, the words follow.
+   ───────────────────────────────────────────────────────────────── */
+
+.moment-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-color);
+  transition: opacity 0.18s ease;
+}
+
+.moment-list.is-sorting {
+  opacity: 0;
+}
+
+.moment {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px 1fr 18px;
+  align-items: baseline;
+  gap: 14px;
+  padding: 14px 0 13px;
+  border-bottom: 1px solid var(--border-color);
+  text-decoration: none;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.moment::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px;
+  border-radius: 6px;
+  background: rgba(26, 26, 24, 0.035);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .moment:hover::before {
+    opacity: 1;
+  }
+
+  .moment:hover .moment-arrow {
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+}
+
+.moment:focus-visible {
+  outline: 2px solid rgba(26, 26, 24, 0.35);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.moment-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.moment-stat-num {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.moment-stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.moment-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.moment-text {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-main);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.moment-meta {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.moment-arrow {
+  font-size: 13px;
+  color: var(--text-muted);
+  opacity: 0.35;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  justify-self: end;
+}
+
+.moments-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-bottom: 28px;
+  background: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.moments-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  background: var(--bg-color);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+html.morning-light .moments-figure {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.moments-figure span {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+}
+
+.moments-sort {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--accent-color);
+}
+
+.moments-sort-btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.moments-sort-btn[aria-pressed="true"] {
+  background: var(--text-main);
+  color: var(--bg-color);
+}
+
+.moments-note {
+  margin-top: 24px;
+  font-size: 13px;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .moment {
+    grid-template-columns: 62px 1fr;
+    gap: 12px;
+  }
+
+  .moment-arrow {
+    display: none;
+  }
+
+  .moment-stat-num {
+    font-size: 15px;
+  }
+
+  .moment::before {
+    inset: 0 -8px;
+  }
+
+  .moments-figure {
+    padding: 12px 10px 10px;
+    font-size: 11px;
+  }
+
+  .moments-figure span {
+    font-size: 18px;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TYPING GAME
+   ───────────────────────────────────────────────────────────────── */
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+}
+
+.site-header-actions .quotes-trigger {
+  margin-left: 0;
+}
+
+.game-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: max(72px, calc(env(safe-area-inset-top, 0px) + 56px)) 24px max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+  background-color: var(--bg-color);
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+html.morning-light .game-modal {
+  background-image: linear-gradient(180deg, #CEDAE8 0%, #CEDAE8 38%, #EAD5A0 58%, #EFC194 100%);
+}
+
+.game-modal[hidden] {
+  display: none;
+}
+
+.game-modal.is-open {
+  opacity: 1;
+}
+
+.game-close {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0 3px;
+}
+
+.game-close:hover {
+  color: var(--text-main);
+}
+
+.game-board {
+  width: 100%;
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  cursor: text;
+}
+
+.game-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.game-hud strong {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.game-text {
+  font-size: clamp(21px, 3vw, 30px);
+  line-height: 1.55;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(26, 26, 24, 0.28);
+  overflow-wrap: break-word;
+  user-select: none;
+}
+
+.game-text .ok {
+  color: var(--text-main);
+}
+
+.game-text .bad {
+  color: #c0392b;
+  background: rgba(192, 57, 43, 0.1);
+  border-radius: 2px;
+}
+
+.game-text .caret {
+  position: relative;
+}
+
+.game-text .caret::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 0.18em;
+  width: 2px;
+  height: 1.1em;
+  background: var(--text-main);
+  animation: quotes-blink 1.05s step-end infinite;
+}
+
+.game-author {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.game-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.game-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.game-result {
+  display: flex;
+  gap: 28px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.game-result[hidden] {
+  display: none;
+}
+
+.game-result-figure {
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.game-result-figure span {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text-main);
+  line-height: 1.1;
+}
+
+.game-again {
+  margin-left: auto;
+  padding: 9px 16px;
+  border: 1px solid var(--text-main);
+  border-radius: 999px;
+  background: var(--text-main);
+  color: var(--bg-color);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+body.game-open {
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .game-modal {
+    justify-content: flex-start;
+  }
+
+  .game-result {
+    gap: 20px;
+  }
+
+  .game-result-figure span {
+    font-size: 26px;
+  }
+
+  .game-again {
+    margin-left: 0;
+  }
+}
