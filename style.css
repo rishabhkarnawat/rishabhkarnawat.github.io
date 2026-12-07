@@ -3519,13 +3519,12 @@ body.page-home {
 
 /* ── Home polish: one consistent rhythm on every screen ─────────── */
 
-/* Intro centred, with the logos centred under it */
+/* Intro justified: starts flush left, ends flush right */
 .page-home .intro p {
-  text-align: center;
-}
-
-.page-home .social-links {
-  justify-content: center;
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
 }
 
 /* Lists: same size and line height everywhere, dots on the line's centre */
