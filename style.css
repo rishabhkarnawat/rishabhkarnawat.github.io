@@ -3760,7 +3760,7 @@ body.page-explore {
 }
 
 .wander-word::after {
-  content: '';
+  content: none;
   position: absolute;
   left: 11px;
   right: 0;
@@ -3783,10 +3783,6 @@ body.page-explore {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-.wander-link:hover .wander-word::after,
-.wander-link:focus-visible .wander-word::after {
-  transform: scaleX(1);
-}
 
 .wander-link:hover .wander-word::before,
 .wander-link:focus-visible .wander-word::before {
