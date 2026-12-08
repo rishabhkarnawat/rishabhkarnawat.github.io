@@ -3643,3 +3643,367 @@ body.page-home {
     padding-right: 24px;
   }
 }
+
+/* ═════════════════════════════════════════════════════════════════
+   EXPLORE HOME
+   The homepage is only the introduction. Everything else lives on
+   its own page, reached through small words scattered below it.
+   One colour, small type, lots of air.
+   ═════════════════════════════════════════════════════════════════ */
+
+body.page-explore {
+  min-height: 100vh;
+  padding-top: max(72px, 18vh);
+  padding-bottom: 12vh;
+}
+
+.page-explore .container {
+  max-width: 520px;
+  padding: 0 24px;
+}
+
+.page-explore .site-name {
+  margin: 0 0 22px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-main);
+}
+
+.page-explore .intro p {
+  margin: 0 0 14px;
+  text-align: justify;
+  text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.page-explore .intro a {
+  text-decoration: underline;
+  text-decoration-color: #D4D4D4;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s ease, color 0.2s ease;
+}
+
+.page-explore .intro a:hover {
+  color: var(--text-main);
+  text-decoration-color: var(--text-main);
+}
+
+/* Logos stay, but quiet: grey until you point at one */
+.page-explore .social-links {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-start;
+  margin-top: 20px;
+}
+
+.page-explore .social-links .social-link {
+  text-decoration: none;
+}
+
+.page-explore .social-icon {
+  width: 15px;
+  height: 15px;
+  filter: grayscale(1);
+  opacity: 0.45;
+  transition: filter 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+
+.page-explore .social-link:hover .social-icon,
+.page-explore .social-link:focus-visible .social-icon {
+  filter: none;
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+/* The scattered words */
+.wander {
+  position: relative;
+  height: 250px;
+  margin-top: 64px;
+}
+
+.wander-link {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text-main);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: 0;
+  animation: wander-in 0.9s ease forwards, wander-drift 9s ease-in-out infinite;
+  animation-delay: calc(0.5s + var(--i) * 0.14s), calc(1.6s + var(--i) * 0.7s);
+}
+
+.wander-word {
+  position: relative;
+  padding-left: 11px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.wander-word::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--text-main);
+  transition: transform 0.3s ease;
+}
+
+.wander-word::after {
+  content: '';
+  position: absolute;
+  left: 11px;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.wander-hint {
+  padding-left: 11px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-faint);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.wander-link:hover .wander-word::after,
+.wander-link:focus-visible .wander-word::after {
+  transform: scaleX(1);
+}
+
+.wander-link:hover .wander-word::before,
+.wander-link:focus-visible .wander-word::before {
+  transform: scale(1.5);
+}
+
+.wander-link:hover .wander-hint,
+.wander-link:focus-visible .wander-hint {
+  opacity: 1;
+  transform: none;
+}
+
+.wander-link:focus-visible {
+  outline: none;
+}
+
+/* Desktop positions */
+.w1 { --i: 0; left: 0;   top: 0; }
+.w2 { --i: 1; left: 58%; top: 18px; }
+.w3 { --i: 2; left: 26%; top: 74px; }
+.w4 { --i: 3; right: 0;  top: 108px; align-items: flex-end; text-align: right; }
+.w5 { --i: 4; left: 6%;  top: 150px; }
+.w6 { --i: 5; left: 46%; top: 176px; }
+.w7 { --i: 6; right: 8%; top: 222px; align-items: flex-end; text-align: right; }
+
+.w4 .wander-hint,
+.w7 .wander-hint {
+  padding-left: 0;
+}
+
+@keyframes wander-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes wander-drift {
+  0%, 100% { translate: 0 0; }
+  50%      { translate: 0 -3px; }
+}
+
+@media (max-width: 640px) {
+  body.page-explore {
+    padding-top: 88px;
+    padding-bottom: 72px;
+  }
+
+  .page-explore .container {
+    padding: 0 32px;
+  }
+
+  .wander {
+    height: 420px;
+    margin-top: 56px;
+  }
+
+  /* No hover on phones, so the hints are always there, just faint */
+  .wander-hint {
+    opacity: 1;
+    transform: none;
+  }
+
+  .w1 { left: 0;   top: 0; }
+  .w2 { left: auto; right: 0; top: 44px; align-items: flex-end; text-align: right; }
+  .w2 .wander-hint { padding-left: 0; }
+  .w3 { left: 14%; top: 108px; }
+  .w4 { right: 6%; top: 168px; }
+  .w5 { left: 0;   top: 232px; }
+  .w6 { left: auto; right: 0; top: 296px; align-items: flex-end; text-align: right; }
+  .w6 .wander-hint { padding-left: 0; }
+  .w7 { left: 18%; right: auto; top: 360px; align-items: flex-start; text-align: left; }
+  .w7 .wander-hint { padding-left: 11px; }
+}
+
+@media (max-width: 360px) {
+  .page-explore .container {
+    padding: 0 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wander-link {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* The sun toggle sits in the corner on every page */
+.page-explore .light-toggle {
+  top: 22px;
+  right: 22px;
+}
+
+.wander-link:hover,
+.wander-link:focus-visible {
+  animation-play-state: running, paused;
+}
+
+@media (max-width: 640px) {
+  /* Keep the 44px tap targets, but in one tight row lined up with the text */
+  .page-explore .social-links {
+    gap: 0;
+    flex-wrap: nowrap;
+    margin: 12px 0 0 -14px;
+    width: auto;
+  }
+
+  .page-explore .social-link:hover,
+  .page-explore .social-link:active {
+    background: none;
+  }
+}
+
+/* ── Section pages: a trail onward at the bottom ─────────────────── */
+.section-trail {
+  margin-top: 88px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-color);
+}
+
+.trail-next {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-main);
+  text-decoration: none;
+}
+
+.trail-label {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.trail-word {
+  font-size: 14px;
+}
+
+.trail-arrow {
+  font-size: 13px;
+  transition: transform 0.3s ease;
+}
+
+.trail-next:hover .trail-arrow {
+  transform: translateX(4px);
+}
+
+.trail-rest {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.trail-rest a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.trail-rest a:hover {
+  color: var(--text-main);
+}
+
+/* On X page: cards and the phone carousel sit under the header */
+.page-section .tweet-grid {
+  margin-top: 8px;
+}
+
+.page-section .page-desc a {
+  color: var(--text-main);
+  text-decoration: underline;
+  text-decoration-color: #D4D4D4;
+  text-underline-offset: 3px;
+}
+
+/* Projects page: the grid turns into the 3D carousel on phones */
+@media (max-width: 640px) {
+  .projects-grid.has-mflow {
+    display: none;
+  }
+}
+
+.provisioned-all {
+  margin: 56px 0 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-faint);
+}
+
+.page-provisioned [data-provisioned-coverflow] {
+  margin-top: 8px;
+}
+
+/* One colour: the text-only tweet tiles go ink on paper */
+.tweet-tile,
+.tweet-tile--dusk,
+.tweet-tile--night {
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  background-color: #F6F6F6;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.07) 0.8px, transparent 1.2px);
+  background-size: 5px 5px;
+}
+
+.tweet-tile span {
+  text-shadow: none;
+}
+
+/* The intro links are bold, so they need no underline */
+.page-explore .intro a.arc-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.page-explore .intro a.arc-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--text-main);
+}

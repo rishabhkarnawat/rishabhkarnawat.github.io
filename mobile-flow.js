@@ -210,8 +210,11 @@
   function init() {
     const tweets = document.querySelector('.tweet-grid');
     if (tweets) makeFlow({ source: tweets, cardSelector: '.tweet-card', axis: 'y', label: 'Tweets', className: 'mflow-tweets' });
-    const projects = document.querySelector('.projects-carousel');
-    if (projects) makeProjectCoverflow(projects);
+    const projects = document.querySelector('.projects-carousel, .projects-grid');
+    if (projects) {
+      makeProjectCoverflow(projects);
+      if (projects.nextElementSibling?.classList.contains('mflow-projects')) projects.classList.add('has-mflow');
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

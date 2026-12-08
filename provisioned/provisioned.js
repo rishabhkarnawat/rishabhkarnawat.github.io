@@ -752,12 +752,13 @@ async function initProvisionedSection() {
       descriptionRoot.textContent = data.description.trim();
     }
 
-    if (gridRoot) {
-      renderProvisionedGrid(gridRoot, items);
-      return;
+    if (carouselRoot) {
+      renderProvisionedCarousel(carouselRoot, items);
     }
 
-    renderProvisionedCarousel(carouselRoot, items);
+    if (gridRoot) {
+      renderProvisionedGrid(gridRoot, items);
+    }
   } catch {
     listRoot.innerHTML = '<p class="provisioned-empty">Could not load provisioned items.</p>';
   }
