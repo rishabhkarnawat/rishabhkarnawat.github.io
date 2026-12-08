@@ -3999,3 +3999,66 @@ body.page-explore {
   text-decoration: underline;
   text-decoration-color: var(--text-main);
 }
+
+/* ── The seven words as a plain list: word, then its note in grey ── */
+.wander,
+.page-explore .wander {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: auto;
+  margin-top: 56px;
+}
+
+.wander .wander-link {
+  position: static;
+  inset: auto;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 14px;
+  text-align: left;
+  animation: wander-in 0.7s ease forwards;
+  animation-delay: calc(0.4s + var(--i) * 0.08s);
+  align-self: flex-start;
+}
+
+.wander .wander-word {
+  min-width: 110px;
+}
+
+.wander .wander-hint,
+.wander .w4 .wander-hint,
+.wander .w7 .wander-hint {
+  padding-left: 0;
+  opacity: 1;
+  transform: none;
+}
+
+.wander-link:hover .wander-hint,
+.wander-link:focus-visible .wander-hint {
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .wander,
+  .page-explore .wander {
+    margin-top: 48px;
+    gap: 8px;
+  }
+
+  .wander .wander-link {
+    flex-direction: row;
+    align-items: baseline;
+    text-align: left;
+  }
+
+  .wander .wander-word {
+    min-width: 104px;
+  }
+
+  .wander .w2 .wander-hint,
+  .wander .w6 .wander-hint,
+  .wander .w7 .wander-hint {
+    padding-left: 0;
+  }
+}
