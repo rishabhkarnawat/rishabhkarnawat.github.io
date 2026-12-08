@@ -3674,8 +3674,8 @@ body.page-explore {
   margin: 0 0 14px;
   text-align: justify;
   text-align-last: left;
-  hyphens: auto;
-  -webkit-hyphens: auto;
+  hyphens: none;
+  -webkit-hyphens: none;
 }
 
 .page-explore .intro a {
@@ -3690,7 +3690,7 @@ body.page-explore {
   text-decoration-color: var(--text-main);
 }
 
-/* Logos stay, but quiet: grey until you point at one */
+/* Logos in their own colours, small */
 .page-explore .social-links {
   display: flex;
   gap: 16px;
@@ -3705,15 +3705,11 @@ body.page-explore {
 .page-explore .social-icon {
   width: 15px;
   height: 15px;
-  filter: grayscale(1);
-  opacity: 0.45;
-  transition: filter 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+  transition: transform 0.25s ease;
 }
 
 .page-explore .social-link:hover .social-icon,
 .page-explore .social-link:focus-visible .social-icon {
-  filter: none;
-  opacity: 1;
   transform: translateY(-1px);
 }
 
