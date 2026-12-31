@@ -175,8 +175,10 @@ export function mount(el, list, { opened, enter } = {}) {
     const real = (now - last) / 1000, dt = Math.min(0.04, real || 0.016), calm = still.matches;
     last = now;
     watchPace(real);
-    const wide = TALL * camera.aspect, snug = tall ? 1 : clamp((box.height - 200) / 560, 0.6, 1); // smaller in a short window, where the words need the room
-    const R = tall ? wide * 0.335 : Math.min(wide * 0.272, 5) * mix(0.6, 1, snug), V = tall ? 2.35 : 1.36 * snug;
+    const wide = TALL * camera.aspect, stacked = box.height < innerHeight * 0.9;
+    // smaller in a short window, where the words need the room; larger when the words are above and below it
+    const snug = tall ? 1 : stacked ? Math.min(1.5, wide / 17) : clamp((box.height - 200) / 560, 0.6, 1);
+    const R = tall ? wide * 0.335 : stacked ? 5 * snug : Math.min(wide * 0.272, 5) * mix(0.6, 1, snug), V = tall ? 2.35 : 1.36 * snug;
 
     const pick = ring && picked ? crew.findIndex((c) => c.name === picked) : -1;
     if (ring) {
@@ -215,7 +217,7 @@ export function mount(el, list, { opened, enter } = {}) {
 
       const spread = 1 + g * 0.55, big = c.fit.big * (ring ? 1 - 0.1 * c.open.x : 1), little = c.small * (tall ? 1.02 : snug) * mix(0.82, 1.12, (ahead + 1) / 2) * c.lift.x;
       // nearer machines swing wider than the far ones, so neighbours do not touch
-      c.root.position.set(Math.sin(a) * R * (1 + 0.27 * ahead) * spread * (1 - f), mix((tall ? 0 : mix(1.15, 0.74, snug)) - ahead * V * spread, c.fit.lift, f), ahead * 3.2 * (1 - f));
+      c.root.position.set(Math.sin(a) * R * (1 + 0.27 * ahead) * spread * (1 - f), mix((tall || stacked ? 0 : mix(1.15, 0.74, snug)) - ahead * V * spread, c.fit.lift, f), ahead * 3.2 * (1 - f));
       c.root.scale.setScalar(Math.exp(mix(Math.log(little), Math.log(big), f)));
 
       if (!drag || !mine) c.pitch.to *= Math.exp(-dt * 0.9);
