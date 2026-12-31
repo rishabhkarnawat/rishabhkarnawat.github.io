@@ -1,6 +1,6 @@
 const WRITINGS_POSTS_URL = '/writings/posts.json';
 
-const SUBSTACK_LOGO_SVG = `<svg class="writing-substack-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#FF6719" d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.55 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>`;
+const SUBSTACK_LOGO_SVG = `<svg class="writing-substack-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.55 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>`;
 
 function escapeHtml(value) {
   return String(value)
@@ -92,11 +92,8 @@ function renderWritingsList(container, posts) {
     .filter((post) => sanitizeSlug(post.slug))
     .slice(0, limit);
 
-  container.innerHTML = items.map((post) => `
-    <a href="${writingHref(post.slug)}" class="item item-link" target="_blank" rel="noopener noreferrer">
-      <span class="item-title">${escapeHtml(post.title)}</span>
-      <span class="item-desc">${escapeHtml(post.date)}</span>
-    </a>
+  container.innerHTML = items.map((post, i) => `
+    <a href="${writingHref(post.slug)}" class="row" data-part="${i}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)} <span class="note">${escapeHtml(post.date)}</span></a>
   `).join('');
 }
 
@@ -167,7 +164,7 @@ function renderWritingArticle(container, post) {
     : '';
 
   container.innerHTML = `
-    <a href="${escapeHtml(backHref)}" class="back-link">&larr; Back to Writings</a>
+    <a href="${escapeHtml(backHref)}" class="back-link">Back to Writings</a>
 
     <article class="writing-article">
       <header class="writing-article-header">
@@ -217,7 +214,7 @@ async function initWritings() {
       if (!post) {
         const backHref = sanitizeInternalHref(articleContainer.dataset.writingsBack);
         articleContainer.innerHTML = `
-          <a href="${escapeHtml(backHref)}" class="back-link">&larr; Back to Writings</a>
+          <a href="${escapeHtml(backHref)}" class="back-link">Back to Writings</a>
           <p class="page-desc">This writing could not be found.</p>
         `;
         return;
@@ -229,7 +226,7 @@ async function initWritings() {
     if (articleContainer && !articleContainer.querySelector('.writing-article')) {
       const backHref = sanitizeInternalHref(articleContainer.dataset.writingsBack);
       articleContainer.innerHTML = `
-        <a href="${escapeHtml(backHref)}" class="back-link">&larr; Back to Writings</a>
+        <a href="${escapeHtml(backHref)}" class="back-link">Back to Writings</a>
         <p class="page-desc">Could not load this writing. Please try again later.</p>
       `;
     }

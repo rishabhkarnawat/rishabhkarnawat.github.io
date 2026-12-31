@@ -19,9 +19,8 @@
     },
   };
 
-  const ORANGE = '#FF6A0D';
-  const ORANGE_SOFT = '#FFB27A';
-  const INK = '#1A1A18';
+  // the page's own text colour, white page or dark
+  const ink = (alpha = 1) => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--ink')} / ${alpha})`;
 
   /* ── Passages for the typing game ─────────────────────────────── */
 
@@ -385,24 +384,24 @@
         // Sun on the horizon, half set.
         const sunX = W * 0.72;
         const grad = ctx.createRadialGradient(sunX, GROUND, 10, sunX, GROUND, 140);
-        grad.addColorStop(0, 'rgba(255,122,26,0.28)');
-        grad.addColorStop(1, 'rgba(255,122,26,0)');
+        grad.addColorStop(0, ink(0.14));
+        grad.addColorStop(1, ink(0));
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, GROUND);
-        ctx.fillStyle = ORANGE_SOFT;
+        ctx.fillStyle = ink(0.3);
         ctx.beginPath();
         ctx.arc(sunX, GROUND, 46, Math.PI, 0);
         ctx.fill();
 
         // Dotted ground that scrolls.
-        ctx.fillStyle = 'rgba(26,26,24,0.35)';
+        ctx.fillStyle = ink(0.35);
         const offset = state.dist % 14;
         for (let x = -offset; x < W; x += 14) {
           ctx.beginPath();
           ctx.arc(x, GROUND + 6, 1.3, 0, Math.PI * 2);
           ctx.fill();
         }
-        ctx.fillStyle = 'rgba(26,26,24,0.15)';
+        ctx.fillStyle = ink(0.15);
         for (let x = -((state.dist * 0.5) % 22); x < W; x += 22) {
           ctx.beginPath();
           ctx.arc(x, GROUND + 18, 1, 0, Math.PI * 2);
@@ -410,27 +409,27 @@
         }
 
         // Posts.
-        ctx.fillStyle = INK;
+        ctx.fillStyle = ink();
         state.obstacles.forEach((o) => {
           ctx.beginPath();
           ctx.roundRect(o.x, GROUND - o.h, o.w, o.h + 1, [4, 4, 0, 0]);
           ctx.fill();
         });
 
-        // Runner: an orange dot with a little shadow.
+        // Runner: a dot with a little shadow.
         const lift = (GROUND - R - state.y) / 120;
-        ctx.fillStyle = `rgba(26,26,24,${0.18 - Math.min(0.12, lift * 0.12)})`;
+        ctx.fillStyle = ink(0.18 - Math.min(0.12, lift * 0.12));
         ctx.beginPath();
         ctx.ellipse(70, GROUND + 1, R * (1 - Math.min(0.4, lift * 0.4)), 3, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = ORANGE;
+        ctx.fillStyle = ink();
         ctx.beginPath();
         ctx.arc(70, state.y, R, 0, Math.PI * 2);
         ctx.fill();
 
         if (state.over) {
-          ctx.fillStyle = INK;
-          ctx.font = '500 15px "Geist Sans", sans-serif';
+          ctx.fillStyle = ink();
+          ctx.font = '500 15px "Helvetica Neue", Helvetica, Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('Game over', W / 2, 60);
         }
@@ -550,7 +549,7 @@
 
       function draw() {
         ctx.clearRect(0, 0, S, S);
-        ctx.fillStyle = 'rgba(26,26,24,0.16)';
+        ctx.fillStyle = ink(0.16);
         for (let y = 0; y < N; y += 1) {
           for (let x = 0; x < N; x += 1) {
             ctx.beginPath();
@@ -558,12 +557,12 @@
             ctx.fill();
           }
         }
-        ctx.fillStyle = INK;
+        ctx.fillStyle = ink();
         ctx.beginPath();
         ctx.arc(food.x * size + size / 2, food.y * size + size / 2, size * 0.32, 0, Math.PI * 2);
         ctx.fill();
         snake.forEach((p, i) => {
-          ctx.fillStyle = i === 0 ? '#E8540A' : ORANGE;
+          ctx.fillStyle = ink();
           ctx.globalAlpha = Math.max(0.45, 1 - i * 0.025);
           ctx.beginPath();
           ctx.arc(p.x * size + size / 2, p.y * size + size / 2, size * 0.44, 0, Math.PI * 2);
@@ -571,10 +570,9 @@
         });
         ctx.globalAlpha = 1;
         if (over) {
-          ctx.fillStyle = 'rgba(255,255,255,0.75)';
-          ctx.fillRect(0, S / 2 - 26, S, 52);
-          ctx.fillStyle = INK;
-          ctx.font = '500 15px "Geist Sans", sans-serif';
+          ctx.clearRect(0, S / 2 - 26, S, 52);
+          ctx.fillStyle = ink();
+          ctx.font = '500 15px "Helvetica Neue", Helvetica, Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(`Game over · ${score}`, S / 2, S / 2 + 5);
         }
@@ -725,12 +723,6 @@
   };
 
   const GAMES = [TypeGame, RunGame, SnakeGame, CompoundGame];
-  const ICONS = {
-    type: '<span class="play-icon-glyph">Aa</span>',
-    run: '<span class="play-icon-run"></span>',
-    snake: '<span class="play-icon-snake"><i></i><i></i><i></i><i></i></span>',
-    compound: '<span class="play-icon-glyph play-icon-glyph--mono">2048</span>',
-  };
 
   /* ── Arcade shell ─────────────────────────────────────────────── */
 
@@ -741,6 +733,10 @@
   let cleanup = null;
   let keyHandler = null;
   let previouslyFocused = null;
+  // kept between visits to the menu, so it is only built once
+  const gears = document.createElement('div');
+  gears.className = 'machine';
+  gears.dataset.machine = 'gears';
 
   function build() {
     modal = document.createElement('div');
@@ -751,7 +747,7 @@
     modal.setAttribute('aria-label', 'Play');
     modal.innerHTML = `
       <div class="play-bar">
-        <button type="button" class="play-back" hidden>&larr; Games</button>
+        <button type="button" class="play-back" hidden>Games</button>
         <span class="play-title">Play</span>
         <button type="button" class="game-close" aria-label="Close">&times;</button>
       </div>
@@ -783,19 +779,15 @@
     teardown();
     backBtn.hidden = true;
     titleEl.textContent = 'Play';
-    board.className = 'play-board';
-    board.innerHTML = `<div class="play-menu">${GAMES.map((g) => `
-      <button type="button" class="play-card" data-game="${g.id}">
-        <span class="play-icon play-icon--${g.id}" aria-hidden="true">${ICONS[g.id]}</span>
-        <span class="play-card-body">
-          <span class="play-card-title">${g.title}</span>
-          <span class="play-card-desc">${g.blurb}</span>
-        </span>
-      </button>`).join('')}</div>`;
-    board.querySelectorAll('.play-card').forEach((card) => {
+    board.className = 'play-board play-board--menu';
+    board.innerHTML = `<div class="rows">${GAMES.map((g, i) => `
+      <button type="button" class="row" data-game="${g.id}" data-part="${i}">${g.title} <span class="note">${g.blurb}</span></button>`).join('')}</div>`;
+    board.append(gears);
+    window.Machine.all(gears.parentNode);
+    board.querySelectorAll('[data-game]').forEach((card) => {
       card.addEventListener('click', () => launch(card.dataset.game));
     });
-    const first = board.querySelector('.play-card');
+    const first = board.querySelector('[data-game]');
     if (first) first.focus();
   }
 

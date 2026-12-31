@@ -183,7 +183,7 @@ function renderProvisionedCarousel(container, items) {
 
   container.innerHTML = `
     <div class="coverflow" data-coverflow tabindex="0" aria-roledescription="carousel" aria-label="Provisioned wishlist">
-      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-prev" aria-label="Rotate carousel counter-clockwise" ${showControls ? '' : 'hidden'}>&lsaquo;</button>
+      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-prev" aria-label="Previous" ${showControls ? '' : 'hidden'}>previous</button>
       <div class="coverflow-viewport" data-carousel-viewport tabindex="0" aria-label="Open Provisioned wishlist">
         <div class="coverflow-stage">
           <div class="coverflow-ring" data-carousel-ring>
@@ -191,7 +191,7 @@ function renderProvisionedCarousel(container, items) {
           </div>
         </div>
       </div>
-      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-next" aria-label="Rotate carousel clockwise" ${showControls ? '' : 'hidden'}>&rsaquo;</button>
+      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-next" aria-label="Next" ${showControls ? '' : 'hidden'}>next</button>
     </div>
   `;
 
