@@ -3997,23 +3997,21 @@ body.page-explore {
 
 /* The pens. On the black page they are lighter, like gel pens. */
 :root {
-  --pen-blue: #2447D8;
-  --pen-red: #E0302B;
-  --pen-green: #0E9150;
-  --pen-orange: #F2711C;
-  --pen-violet: #6C41D6;
-  --pen-pink: #EC3E93;
-  --pen-yellow: #FFC91F;
+  --pen-blue: #1B45C9;
+  --pen-red: #D3231C;
+  --pen-green: #0C7F45;
+  --pen-orange: #EE6308;
+  --pen-ink: rgb(var(--ink));
+  --pen-yellow: #F7B500;
   --pen-marker: #FFEB57;
 }
 
 html.dark {
-  --pen-blue: #7C9BFF;
-  --pen-red: #FF625C;
+  --pen-blue: #5B8CFF;
+  --pen-red: #FF4B3E;
   --pen-green: #43CF8A;
   --pen-orange: #FF9142;
-  --pen-violet: #AE92FF;
-  --pen-pink: #FF79B8;
+  --pen-ink: rgb(var(--ink));
   --pen-yellow: #FFD84A;
   --pen-marker: rgb(255 226 60 / 0.42);
 }
@@ -4022,11 +4020,10 @@ html.dark {
 .ink-red { fill: var(--pen-red); }
 .ink-green { fill: var(--pen-green); }
 .ink-orange { fill: var(--pen-orange); }
-.ink-violet { fill: var(--pen-violet); }
-.ink-pink { fill: var(--pen-pink); }
+.ink-ink { fill: var(--pen-ink); }
 .ink-yellow { fill: var(--pen-yellow); }
 .ink-marker { fill: var(--pen-marker); }
-.ink-shade { opacity: 0.72; }
+.ink-shade { opacity: 0.9; }
 
 [data-sketch] svg {
   display: block;

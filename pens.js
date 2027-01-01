@@ -92,7 +92,7 @@
     const f = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
     return {
       pen,
-      time: (n * 2.5) / (width > 3.2 ? 1500 : 560) + 0.05,
+      time: (n * 2.5) / (width > 3.5 ? 1500 : 560) + 0.05,
       upTo(t) {
         const k = Math.max(1, Math.round(n * t)); const cap = flat ? 'L' : `A${half[k].toFixed(1)} ${half[k].toFixed(1)} 0 0 0 `;
         return `M${left.slice(0, k + 1).map(f).join('L')}${cap}${f(right[k])}L${right.slice(0, k).reverse().map(f).join('L')}${flat ? '' : `A${half[0].toFixed(1)} ${half[0].toFixed(1)} 0 0 0 ${f(left[0])}`}Z`;
@@ -130,31 +130,45 @@
   const ring = (x, y, rx, ry = rx, from = -100) => through(Array.from({ length: 15 }, (_, i) => {
     const a = ((from + i * 27) * Math.PI) / 180; return [x + Math.cos(a) * rx * (1 + i * 0.002), y + Math.sin(a) * ry * (1 + i * 0.002)];
   }));
-  const loops = (x0, x1, y, r, turns) => through(Array.from({ length: turns * 8 + 1 }, (_, i) => {
-    const a = (i / 8) * Math.PI * 2; return [x0 + ((x1 - x0) * i) / (turns * 8) + Math.sin(a) * r * 0.75, y - Math.cos(a + 0.5) * r];
-  }));
   const wave = (x0, x1, y, r, turns) => through(Array.from({ length: turns * 2 + 1 }, (_, i) => [x0 + ((x1 - x0) * i) / (turns * 2), y + (i % 2 ? r : -r)]));
   const turned = (strokes, x, y, angle) => strokes.map((s) => [...s.slice(0, 2), s[2] ?? null, s[3] ?? null, [x, y, angle]]);
   const mirrored = (strokes, width) => strokes.map((s) => [s[0], s[1].replace(/([ML]|C|,| |^)(-?[\d.]+) (-?[\d.]+)/g, (_, c, x, y) => `${c}${width - x} ${y}`), ...s.slice(2)]);
 
   const TOWER = [
-    ['violet', 'M72 172 L71 74 L66 74 L66 65 L106 65 L106 74 L101 74 L102 172'],
-    ['violet', 'M67 65 L86 40 L105 65'],
-    ['violet', 'M79 172 L79 142 C79 128 94 128 94 142 L94 172'],
-    ['violet', 'M81 102 L81 92 C82 84 91 84 92 92 L92 102 L81 102'],
-    ['violet', 'M71 108 L34 108 L34 172'],
-    ['violet', 'M30 108 L30 99 L42 99 L42 108'],
-    ['violet', 'M44 172 L44 146 C45 130 61 130 62 146 L62 172'],
+    ['ink', 'M72 172 L71 76 M102 172 L101 76'],
+    ['ink', 'M66 76 L66 50 L75 50 L75 59 L82 59 L82 50 L91 50 L91 59 L98 59 L98 50 L107 50 L107 76 L65 76'],
+    ['ink', 'M79 172 L79 142 C79 128 94 128 94 142 L94 172'],
+    ['ink', 'M82 108 L82 90 L91 90 L91 108 L82 108'],
+    ['ink', 'M71 108 L62 108 L62 100 L53 100 L53 108 L44 108 L44 100 L34 100 L34 172'],
+    ['ink', 'M44 172 L44 146 C45 130 61 130 62 146 L62 172'],
+    ['ink', 'M75 122 L82 122 M90 84 L97 84 M75 96 L79 96 M38 122 L46 122 M58 118 L66 118'],
   ];
 
   const DRAWINGS = {
     /* Home */
-    gates: [240, 186, 'violet', [
+    hoop: [240, 180, 'orange', [
+      ['orange', 'M78 60 C78 42 64 28 46 28 C28 28 14 42 14 60 C14 78 28 92 46 92 C64 92 78 78 78 60 Z', -35, 7],
+      ['ink', ring(46, 60, 32)], ['ink', 'M46 28 L46 92'], ['ink', 'M14 60 L78 60'], ['ink', 'M23 37 C38 50 38 71 23 83'], ['ink', 'M69 37 C54 50 54 71 69 83'],
+      ['ink', 'M6 172 C6 156 8 142 13 128 M18 118 C20 113 23 109 26 105'],
+      ['blue', 'M96 12 L226 11 L226 90 L97 91 L96 11'], ['blue', 'M138 42 L184 42 L184 80 L138 80 L138 41'],
+      ['red', ring(161, 96, 35, 8, 0)],
+      ['ink', 'M127 99 L140 148 M144 103 L150 152 M161 104 L161 153 M178 103 L172 152 M195 99 L182 148'], ['ink', 'M131 116 C146 124 176 124 191 116 M136 133 C150 140 172 140 186 133'],
+    ]],
+    heli: [244, 160, 'red', [
+      ['red', 'M90 86 L214 92 C214 108 204 116 188 116 L118 116 C102 114 92 102 90 86 Z', -35, 7], ['red', 'M20 62 L90 72 L92 90 L24 72 Z', -35, 7],
+      ['ink', 'M90 72 C98 50 126 42 154 43 C190 46 214 72 216 96 C216 110 204 117 188 117 L118 117 C98 115 88 98 90 70'],
+      ['ink', 'M91 70 L20 59'], ['ink', 'M93 92 L24 72'], ['ink', 'M24 73 L8 32 L24 31 L36 62'], ['ink', ring(15, 48, 13)], ['ink', 'M15 36 L15 60 M4 48 L26 48'],
+      ['blue', 'M164 51 C188 56 203 74 205 88 L166 88 L164 50'], ['blue', 'M116 58 L148 57 L150 88 L116 88 L116 57'],
+      ['green', 'M133 64 L133 82 M124 73 L142 73'],
+      ['ink', 'M140 43 L140 24 M130 43 L150 43'], ['ink', 'M32 22 C90 17 190 18 240 23'], ['ink', 'M34 26 C90 24 190 24 238 27'],
+      ['ink', 'M120 117 L112 138 M178 117 L186 138'], ['ink', 'M88 139 L206 138 C214 138 218 134 220 127'],
+    ]],
+    gates: [240, 186, 'ink', [
       ['orange', 'M8 96 C0 70 22 48 42 58 C48 34 78 34 84 54 L72 104 L30 106 Z', -35, 8],
       ['green', 'M232 96 C240 70 218 48 198 58 C192 34 162 34 156 54 L168 104 L210 106 Z', 35, 8],
       ...TOWER, ...mirrored(TOWER, 240),
-      ['violet', 'M108 174 C112 158 116 146 117 132'], ['violet', 'M132 174 C128 158 125 146 124 132'],
-      ['violet', 'M12 175 C60 172 90 177 106 175'], ['violet', 'M134 175 C170 173 200 177 230 174'],
+      ['ink', 'M108 174 C112 158 116 146 117 132'], ['ink', 'M132 174 C128 158 125 146 124 132'],
+      ['ink', 'M12 175 C60 172 90 177 106 175'], ['ink', 'M134 175 C170 173 200 177 230 174'],
     ]],
     chart: [240, 180, 'green', [
       ['blue', 'M16 12 C18 60 15 120 18 166 C80 169 160 164 232 167'],
@@ -162,15 +176,10 @@
         [pen, `M${x} ${y - 13} L${x} ${y}`], [pen, `M${x - 8} ${y} L${x + 8} ${y} L${x + 8} ${y + h} L${x - 8} ${y + h} L${x - 8} ${y - 1}`],
         [pen, `M${x - 8} ${y} L${x + 8} ${y} L${x + 8} ${y + h} L${x - 8} ${y + h} Z`, -35, 7], [pen, `M${x} ${y + h} L${x} ${y + h + 12}`]]),
     ]],
-    heart: [200, 170, 'red', [
-      ['pink', 'M100 156 C60 128 22 98 24 62 C26 30 72 18 100 54 C126 16 176 30 176 64 C176 98 140 128 100 156 Z', -40, 9],
-      ['red', 'M101 58 C74 18 26 28 24 62 C22 98 60 126 100 158 C142 126 178 98 176 62 C174 28 126 16 99 60'],
-      ['red', 'M42 62 C42 50 50 42 62 42'],
-    ]],
 
     /* The seven words */
     pen: [240, 180, 'blue', [
-      ['blue', loops(16, 92, 142, 13, 5)],
+      ['blue', through([[12, 150], [22, 124], [28, 151], [39, 133], [44, 151], [55, 122], [62, 151], [72, 137], [77, 150], [92, 143]])],
       ...turned([
         ['orange', 'M-11 -52 L-12 -96 L12 -96 L11 -52 Z', 30, 7],
         ['blue', 'M0 0 C-7 -10 -10 -20 -8 -32 L8 -32 C10 -20 7 -10 0 0'], ['blue', 'M0 -3 L0 -20'], ['blue', ring(0, -22, 2.2)],
@@ -181,12 +190,11 @@
       ], 101, 153, 44),
       ['orange', 'M20 170 C70 166 130 172 200 167'],
     ]],
-    bubbles: [240, 180, 'violet', [
-      ['violet', 'M52 104 C22 100 14 80 16 60 C18 28 58 16 100 16 C146 16 176 30 176 60 C176 92 146 104 102 105 C94 105 86 105 80 104 C74 118 62 128 44 132 C52 122 54 114 52 103'],
-      ['violet', wave(46, 144, 46, 3.5, 6)], ['violet', wave(44, 150, 62, 3.5, 7)], ['violet', wave(46, 112, 78, 3.5, 4)],
-      ['pink', 'M140 112 C160 108 190 112 210 116 C234 122 236 148 214 156 L218 174 L196 160 C170 164 136 162 126 146 C120 132 126 116 142 112 Z', -35, 8],
-      ['pink', 'M142 111 C170 106 200 108 218 118 C236 130 232 150 214 156 C214 164 216 170 222 176 C210 174 202 168 197 160 C168 164 138 162 127 148 C118 132 126 114 146 110'],
-      ['violet', ring(158, 135, 3)], ['violet', ring(177, 136, 3)], ['violet', ring(196, 136, 3)],
+    megaphone: [240, 176, 'red', [
+      ['red', 'M70 76 L176 24 L176 148 L70 102 Z', -35, 9],
+      ['ink', 'M70 76 L176 24'], ['ink', 'M70 103 L176 149'], ['ink', ring(178, 86, 13, 62)], ['ink', 'M70 75 L70 104'], ['ink', 'M70 76 L42 78 L42 101 L70 103'],
+      ['ink', 'M84 109 L95 154 L117 154 L108 120'], ['ink', 'M95 64 L95 114'],
+      ['orange', 'M204 62 L226 50 M209 86 L236 86 M204 110 L226 122'],
     ]],
     crane: [240, 186, 'orange', [
       ['blue', 'M14 176 C80 173 160 179 230 175'],
@@ -200,41 +208,43 @@
       ['blue', 'M182 56 L182 84'], ['blue', 'M182 84 L164 98'], ['blue', 'M182 84 L201 98'],
       ['orange', 'M160 98 L206 98 L206 126 L160 126 Z', -38, 7], ['orange', 'M160 98 L206 98 L205 127 L160 126 L160 97'],
       ['green', 'M136 148 L176 148 L176 175 L136 175 Z', 38, 7], ['green', 'M136 175 L136 148 L177 148 L177 175'],
-      ['violet', 'M180 148 L222 148 L222 175 L180 175 Z', -38, 7], ['violet', 'M180 175 L180 147 L222 148 L222 175'],
+      ['ink', 'M180 148 L222 148 L222 175 L180 175 Z', -38, 7], ['ink', 'M180 175 L180 147 L222 148 L222 175'],
     ]],
-    sapling: [220, 186, 'green', [
-      ['orange', ring(112, 128, 46, 11, 0)], ['orange', 'M66 129 L67 142 C76 156 148 156 158 142 L158 128'], ['orange', 'M70 148 L71 160 C80 174 152 174 161 160 L161 146'],
-      ['orange', 'M84 140 L84 148 M96 143 L96 151 M110 144 L110 152 M124 143 L124 151 M138 140 L138 148 M90 160 L90 167 M104 162 L104 170 M120 162 L120 170 M136 160 L136 167'],
-      ['green', 'M112 129 C108 106 116 84 111 46'],
-      ['green', 'M111 92 C90 92 70 80 62 56 C88 56 108 68 111 92 Z', -30, 7], ['green', 'M111 92 C90 92 70 80 62 56 C88 54 108 68 111 93'], ['green', 'M110 90 C96 78 86 70 74 63'],
-      ['green', 'M113 74 C116 50 136 34 166 32 C164 58 142 76 113 74 Z', 30, 7], ['green', 'M113 75 C116 50 136 34 167 31 C164 58 142 76 112 74'], ['green', 'M114 73 C128 60 138 52 152 42'],
-      ['green', 'M111 46 C98 36 98 20 108 6 C122 18 124 36 111 46'],
+    bull: [220, 190, 'ink', [
+      ['red', 'M74 64 C92 54 128 54 146 64 L150 90 C146 112 138 128 132 134 L88 134 C80 124 74 110 70 90 Z', -35, 8],
+      ['orange', 'M74 62 C50 60 32 46 26 14 C12 40 20 78 68 86 Z', 35, 7], ['orange', 'M146 62 C170 60 188 46 194 14 C208 40 200 78 152 86 Z', -35, 7],
+      ['ink', 'M75 62 C50 60 32 46 26 13 C12 40 20 78 69 87'], ['ink', 'M145 62 C170 60 188 46 194 13 C208 40 200 78 151 87'],
+      ['ink', 'M74 63 C92 53 128 53 146 63 L151 88 C147 112 139 130 134 152 C130 168 90 168 86 152 C81 130 73 112 69 88 L75 62'],
+      ['ink', 'M68 90 C52 90 42 96 35 107 C50 113 64 108 73 100'], ['ink', 'M152 90 C168 90 178 96 185 107 C170 113 156 108 147 100'],
+      ['ink', 'M82 90 L102 100 M138 90 L118 100'], ['ink', ring(94, 104, 3)], ['ink', ring(126, 104, 3)],
+      ['ink', 'M84 138 C96 130 124 130 136 138'], ['ink', ring(100, 149, 4)], ['ink', ring(120, 149, 4)], ['orange', 'M101 159 C98 180 122 180 119 159'],
+      ['ink', 'M92 57 L99 74 L106 58 L113 74 L121 58 L127 72 L130 58'], ['blue', 'M78 156 L58 168 M80 166 L66 180 M142 156 L162 168 M140 166 L154 180'],
     ]],
-    car: [240, 150, 'red', [
-      ['red', 'M18 104 C20 86 44 82 72 74 L160 76 C190 80 222 84 226 100 L224 118 L206 118 C202 98 166 98 162 120 L84 120 C80 98 46 98 40 120 L20 116 Z', -30, 8],
-      ['blue', 'M40 120 C26 120 16 116 15 104 C15 90 24 83 40 79 C54 76 62 74 72 68 C84 52 100 42 124 42 C146 42 156 54 168 69 C192 72 214 76 224 86 C232 94 230 112 224 118 C218 121 212 120 207 120'],
-      ['blue', 'M86 121 L161 121'],
-      ['blue', 'M80 69 C92 55 104 49 122 49 C138 49 148 57 158 69 C132 72 104 72 80 69'], ['blue', 'M118 49 L116 71'],
-      ['blue', 'M112 73 C110 90 110 106 114 119'], ['blue', 'M160 71 C160 86 156 96 155 104'], ['blue', 'M118 83 L129 83'],
-      ['blue', ring(216, 92, 6, 7)], ['blue', 'M224 108 L233 108'], ['blue', 'M8 108 L17 108'],
-      ['blue', ring(63, 120, 21)], ['blue', ring(63, 120, 9)], ['blue', ring(184, 120, 21)], ['blue', ring(184, 120, 9)],
-      ['blue', 'M63 102 L63 111 M81 120 L72 120 M63 138 L63 129 M45 120 L54 120 M184 102 L184 111 M202 120 L193 120 M184 138 L184 129 M166 120 L175 120'],
-      ['orange', 'M4 143 C70 140 160 146 236 142'],
+    car: [244, 130, 'red', [
+      ['red', 'M18 60 L74 52 L160 52 L226 62 L228 84 L206 90 C202 64 162 64 158 92 L84 92 C80 64 40 64 34 90 L18 88 Z', -30, 7],
+      ['ink', 'M37 95 L18 93 L13 62 L22 54 C46 52 60 48 74 38 C88 27 104 22 124 22 C140 24 148 38 160 50 C188 51 214 55 228 61 L232 84 L224 93 L206 95'],
+      ['ink', 'M82 97 L160 97'], ['ink', 'M35 95 C36 66 82 66 83 97'], ['ink', 'M159 97 C160 66 206 66 207 95'],
+      ['blue', 'M80 47 C92 34 106 30 122 30 C134 32 142 41 149 49 L80 48'], ['blue', 'M117 30 L115 48'],
+      ['ink', 'M112 51 L112 92 M152 52 C155 66 153 80 149 92'], ['ink', 'M119 61 L132 61'], ['ink', 'M172 51 L180 42 L196 44 L199 53'], ['ink', 'M16 57 L10 43 L34 44'],
+      ['orange', 'M221 65 L230 65 L231 75 L221 74 L221 64'],
+      ['ink', ring(59, 96, 20)], ['ink', ring(59, 96, 11)], ['ink', ring(183, 96, 20)], ['ink', ring(183, 96, 11)],
+      ['ink', 'M59 86 L59 106 M50 91 L68 101 M50 101 L68 91 M183 86 L183 106 M174 91 L192 101 M174 101 L192 91'],
+      ['ink', 'M2 118 C70 115 160 121 242 117'], ['ink', 'M10 92 L2 90 M8 100 L0 101'],
     ]],
-    gamepad: [240, 170, 'pink', [
-      ['blue', 'M120 58 C118 44 136 40 131 26 C127 14 142 8 156 14'],
-      ['pink', 'M66 62 C90 54 150 54 174 62 C200 66 214 96 220 128 C222 152 200 156 186 140 C176 126 168 120 156 120 L84 120 C72 120 64 126 54 140 C40 156 18 152 20 128 C26 96 40 66 66 62 Z', -38, 9],
-      ['blue', 'M68 61 C90 54 150 54 172 61 C200 66 214 96 220 128 C224 152 202 158 186 140 C176 126 168 120 156 120 L84 120 C72 120 64 126 54 140 C38 158 16 152 20 128 C26 96 40 66 70 60'],
-      ['blue', 'M62 76 L72 76 L72 86 L82 86 L82 96 L72 96 L72 106 L62 106 L62 96 L52 96 L52 86 L62 86 L62 75'],
-      ['red', ring(182, 91, 5.5)], ['green', ring(170, 79, 5.5)], ['orange', ring(170, 103, 5.5)], ['violet', ring(158, 91, 5.5)],
-      ['blue', 'M106 84 L114 84 M126 84 L134 84'],
+    gamepad: [240, 170, 'green', [
+      ['ink', 'M120 58 C118 44 136 40 131 26 C127 14 142 8 156 14'],
+      ['blue', 'M66 62 C90 54 150 54 174 62 C200 66 214 96 220 128 C222 152 200 156 186 140 C176 126 168 120 156 120 L84 120 C72 120 64 126 54 140 C40 156 18 152 20 128 C26 96 40 66 66 62 Z', -38, 9],
+      ['ink', 'M68 61 C90 54 150 54 172 61 C200 66 214 96 220 128 C224 152 202 158 186 140 C176 126 168 120 156 120 L84 120 C72 120 64 126 54 140 C38 158 16 152 20 128 C26 96 40 66 70 60'],
+      ['ink', 'M62 76 L72 76 L72 86 L82 86 L82 96 L72 96 L72 106 L62 106 L62 96 L52 96 L52 86 L62 86 L62 75'],
+      ['red', ring(182, 91, 5.5)], ['green', ring(170, 79, 5.5)], ['orange', ring(170, 103, 5.5)], ['yellow', ring(158, 91, 5.5)],
+      ['ink', 'M106 84 L114 84 M126 84 L134 84'],
     ]],
     marks: [220, 170, 'orange', [
-      ...[0, 88].flatMap((x) => {
-        const d = `M${x + 84} 10 C${x + 50} 20 ${x + 22} 46 ${x + 22} 80 C${x + 22} 98 ${x + 35} 110 ${x + 51} 110 C${x + 68} 110 ${x + 79} 98 ${x + 79} 83 C${x + 79} 67 ${x + 66} 58 ${x + 52} 60 C${x + 54} 42 ${x + 66} 28 ${x + 88} 19 L${x + 84} 9`;
-        return [[x ? 'violet' : 'orange', `${d} Z`, x ? 35 : -35, 8], [x ? 'violet' : 'orange', d]];
+      ...[0, 78].flatMap((x) => {
+        const d = `M${x + 28} 62 L${x + 28} 106 L${x + 76} 106 L${x + 76} 62 L${x + 54} 62 C${x + 54} 46 ${x + 60} 36 ${x + 76} 32 L${x + 72} 12 C${x + 42} 18 ${x + 28} 36 ${x + 28} 62`;
+        return [[x ? 'blue' : 'orange', `${d} Z`, x ? 35 : -35, 8], ['ink', d]];
       }),
-      ['blue', wave(26, 186, 130, 4, 10)], ['blue', wave(28, 128, 150, 4, 6)],
+      ['ink', wave(28, 186, 130, 4, 10)], ['ink', wave(30, 128, 150, 4, 6)],
     ]],
 
     /* Essays */
@@ -263,26 +273,24 @@
       ['red', 'M170 143 L176 137 L210 168 C214 174 206 182 200 178 L170 144'],
       ['red', 'M118 104 C120 96 126 91 133 89'],
     ]],
-    cake: [220, 190, 'pink', [
-      ['orange', 'M82 74 L82 44 L75 50'], ['orange', 'M82 74 L82 43'], ['violet', 'M138 56 C136 66 120 66 120 54 C120 42 137 42 138 54 C139 64 134 70 128 75'],
-      ['red', 'M82 36 C75 30 78 22 83 12 C89 22 90 30 82 36'], ['red', 'M129 36 C122 30 125 22 130 12 C136 22 137 30 129 36'],
-      ['pink', 'M48 82 L172 82 L172 104 C160 118 150 104 142 112 C132 124 122 106 112 112 C100 122 90 104 80 112 C68 120 56 106 48 106 Z', -35, 7],
-      ['blue', ring(110, 82, 63, 10, 180)],
-      ['pink', 'M47 84 L47 104 C54 118 66 104 76 112 C88 122 98 104 110 112 C122 122 130 104 142 112 C154 120 164 106 173 104 L173 84'],
-      ['blue', 'M47 106 L48 158 C70 172 150 172 172 158 L173 106'], ['green', wave(52, 168, 142, 5, 9)],
-      ['blue', 'M28 168 C40 186 180 186 192 168 C180 174 176 170 172 164 M28 168 C36 174 42 170 48 164'],
+    jersey: [200, 190, 'blue', [
+      ['red', 'M48 28 L14 64 L40 88 L52 72 Z', 30, 7], ['red', 'M152 28 L186 64 L160 88 L148 72 Z', -30, 7], ['red', 'M52 160 L148 160 L148 176 L52 176 Z', -35, 7],
+      ['ink', 'M70 18 L47 27 L13 63 L40 89 L52 75 L50 177 L150 177 L148 75 L160 89 L187 63 L153 27 L130 18'], ['ink', 'M70 18 C78 40 122 40 130 18'], ['ink', 'M64 21 C74 50 126 50 136 21'],
+      ['ink', 'M52 160 L149 160'],
+      ...[0, 1.6].flatMap((o) => [['blue', `M${70 + o} 84 L${84 + o} 72 L${84 + o} 142`], ['blue', `M${68 + o} 143 L${100 + o} 143`], ['blue', `M${134 + o} 94 C${134 + o} 68 ${108 + o} 68 ${108 + o} 92 C${108 + o} 114 ${134 + o} 114 ${134 + o} 92 L${134 + o} 122 C${134 + o} 148 ${112 + o} 148 ${108 + o} 132`]]),
     ]],
-    phone: [150, 190, 'violet', [
+    phone: [150, 190, 'ink', [
       ['yellow', 'M40 30 L110 30 L110 156 L40 156 Z', -40, 11],
-      ['violet', 'M44 12 C34 12 32 18 32 26 L32 166 C32 174 36 179 44 179 L106 179 C115 179 118 174 118 166 L118 26 C118 16 114 12 106 12 L42 12'],
-      ['violet', 'M66 21 L84 21'], ['red', ring(75, 84, 25, 15)], ['violet', ring(75, 84, 8)], ['violet', ring(75, 84, 2)],
-      ['red', 'M53 72 L47 64 M64 67 L60 58 M76 65 L76 55 M88 67 L92 58 M98 73 L104 65'], ['violet', 'M50 120 L100 120 M50 134 L86 134'],
+      ['ink', 'M44 12 C34 12 32 18 32 26 L32 166 C32 174 36 179 44 179 L106 179 C115 179 118 174 118 166 L118 26 C118 16 114 12 106 12 L42 12'],
+      ['ink', 'M66 21 L84 21'], ['red', ring(75, 84, 25, 15)], ['ink', ring(75, 84, 8)], ['ink', ring(75, 84, 2)],
+      ['red', 'M53 72 L47 64 M64 67 L60 58 M76 65 L76 55 M88 67 L92 58 M98 73 L104 65'], ['ink', 'M50 120 L100 120 M50 134 L86 134'],
     ]],
     fish: [230, 130, 'blue', [
-      ['orange', 'M52 64 C76 32 128 30 162 62 C130 98 78 96 52 64 Z', -35, 8],
-      ['blue', 'M166 62 C132 28 78 30 50 64 C80 98 132 98 166 62'], ['blue', 'M162 62 L200 38 C192 54 192 72 200 88 L160 63'],
-      ['blue', ring(76, 57, 3.5)], ['blue', 'M94 46 C102 56 102 72 94 82'], ['blue', 'M114 54 C118 58 118 64 114 68 M130 54 C134 58 134 64 130 68'],
-      ['blue', ring(34, 42, 4)], ['blue', ring(24, 26, 5.5)], ['blue', wave(20, 216, 114, 4, 8)],
+      ['orange', 'M52 66 C76 36 128 34 162 64 C130 98 78 96 52 66 Z', -35, 8],
+      ['ink', 'M166 64 C132 32 78 34 50 66 C80 98 132 98 166 64'], ['ink', 'M162 64 L204 36 C194 54 194 74 204 92 L160 65'],
+      ['ink', 'M84 44 L92 20 L103 37 L113 18 L122 37 L134 22 L142 46'], ['ink', 'M100 91 L106 106 L120 90'],
+      ['ink', 'M68 56 L80 60'], ['ink', ring(76, 64, 3)], ['ink', 'M94 48 C102 58 102 74 94 84'], ['ink', 'M114 56 C118 60 118 66 114 70 M130 56 C134 60 134 66 130 70'],
+      ['red', 'M30 2 L30 58 C30 76 50 76 51 62 L44 67'], ['blue', wave(20, 216, 118, 4, 8)],
     ]],
     shovel: [150, 190, 'orange', [
       ...turned([
@@ -300,10 +308,10 @@
     clock: [170, 170, 'blue', [
       ['yellow', ring(85, 88, 52), -35, 12], ['blue', ring(85, 88, 62)], ['blue', ring(85, 88, 56, 56, 40)],
       ['blue', 'M85 38 L85 48 M135 88 L125 88 M85 138 L85 128 M35 88 L45 88'], ['red', 'M85 88 L85 56'], ['red', 'M85 88 L110 100'], ['red', ring(85, 88, 3)],
-      ['blue', 'M48 36 C36 30 24 38 24 50 M122 36 C134 30 146 38 146 50'],
+      ['ink', 'M78 24 L78 8 L93 8 L93 24 M70 8 L101 8'], ['ink', 'M129 40 L138 30 L146 38 L138 47'],
     ]],
     pie: [170, 170, 'orange', (() => {
-      const pens = ['red', 'orange', 'yellow', 'green', 'blue', 'violet', 'pink'];
+      const pens = ['red', 'yellow', 'blue', 'orange', 'green', 'ink', 'orange'];
       const at = (a, r) => [85 + Math.cos(a) * r, 85 + Math.sin(a) * r].map((v) => v.toFixed(1)).join(' ');
       const turn = (Math.PI * 2) / 7;
       return [
@@ -336,9 +344,9 @@
         ['orange', 'M-12 52 C-20 70 -8 78 0 96 C8 78 20 70 12 52 Z', 80, 7], ['orange', 'M-12 54 C-22 70 -8 80 0 98 C8 80 22 70 12 54'],
         ['red', 'M-22 10 C-40 22 -42 40 -38 56 L-18 44 Z', -40, 7], ['red', 'M22 10 C40 22 42 40 38 56 L18 44 Z', 40, 7],
         ['blue', 'M0 -76 C-26 -50 -30 0 -18 48 L18 48 C30 0 26 -50 0 -76'], ['red', 'M-22 10 C-42 22 -43 40 -38 57 L-18 44'], ['red', 'M22 10 C42 22 43 40 38 57 L18 44'],
-        ['blue', 'M-18 -44 C-6 -40 6 -40 18 -44'], ['blue', ring(0, -16, 10)], ['violet', ring(0, -16, 6)], ['blue', 'M-15 52 L15 52'],
+        ['blue', 'M-18 -44 C-6 -40 6 -40 18 -44'], ['blue', ring(0, -16, 10)], ['ink', ring(0, -16, 6)], ['blue', 'M-15 52 L15 52'],
       ], 112, 84, 32),
-      ['violet', 'M30 40 L30 54 M23 47 L37 47 M176 124 L176 138 M169 131 L183 131 M58 14 L58 22 M54 18 L62 18'], ['blue', ring(186, 60, 3)],
+      ['ink', 'M30 40 L30 54 M23 47 L37 47 M176 124 L176 138 M169 131 L183 131 M58 14 L58 22 M54 18 L62 18'], ['blue', ring(186, 60, 3)],
     ]],
     factory: [240, 180, 'orange', [
       ['blue', 'M178 58 C160 50 168 34 184 40 C184 22 210 20 212 34 C230 26 242 44 226 52 M196 44 C192 38 200 32 205 38 C207 42 203 46 200 44 M200 16 C200 8 212 6 215 13 C224 9 230 18 223 22'],
@@ -357,7 +365,7 @@
       ['red', 'M30 164 C60 156 96 164 92 150 C88 138 122 144 118 130 C116 120 104 118 98 110'], ['red', 'M98 110 L98 86 L114 92 L98 98'],
     ]],
     band: [220, 180, 'red', [
-      ['violet', 'M84 50 L136 50 L136 8 L84 8 Z', 35, 9], ['violet', 'M84 128 L136 128 L136 172 L84 172 Z', 35, 9],
+      ['ink', 'M84 50 L136 50 L136 8 L84 8 Z', 35, 9], ['ink', 'M84 128 L136 128 L136 172 L84 172 Z', 35, 9],
       ['blue', 'M82 50 L84 6 M138 50 L136 6 M82 130 L84 174 M138 130 L136 174'],
       ['blue', 'M84 48 L138 48 C148 48 152 54 152 62 L152 118 C152 127 147 132 138 132 L82 132 C72 132 68 127 68 118 L68 62 C68 53 73 48 86 48'],
       ['red', 'M6 92 L74 92 L86 76 L100 112 L114 64 L126 100 L134 92 L214 92'],
@@ -366,7 +374,7 @@
       ['orange', 'M30 62 L190 62 L190 158 L30 158 Z', -35, 11],
       ['blue', 'M40 60 L180 60 C188 60 192 64 192 72 L192 150 C192 158 188 161 180 161 L40 161 C32 161 28 158 28 150 L28 72 C28 64 32 60 42 60'],
       ['blue', 'M84 60 L84 44 C84 36 88 34 94 34 L126 34 C132 34 136 36 136 44 L136 60'], ['blue', 'M60 61 L60 160 M160 61 L160 160'],
-      ['red', ring(110, 92, 15, 11)], ['green', 'M86 122 L126 116 L130 134 L90 140 L86 121'], ['violet', 'M142 84 L148 96 L134 96 L142 83'],
+      ['red', ring(110, 92, 15, 11)], ['green', 'M86 122 L126 116 L130 134 L90 140 L86 121'], ['ink', 'M142 84 L148 96 L134 96 L142 83'],
       ['blue', 'M50 161 L50 170 M170 161 L170 170'],
     ]],
 
@@ -374,7 +382,7 @@
     type: [64, 52, 'blue', [['orange', 'M10 10 L54 10 L54 40 L10 40 Z', -35, 7], ['blue', 'M14 6 L50 6 C56 6 58 9 58 14 L58 38 C58 44 56 46 50 46 L14 46 C8 46 6 44 6 38 L6 14 C6 8 8 6 15 6'], ['blue', 'M18 35 L26 16 L34 35 M21 29 L31 29'], ['blue', 'M50 24 L50 35 M50 29 C50 21 39 22 39 29 C39 37 50 37 50 29']]],
     run: [64, 52, 'red', [['blue', 'M2 45 C20 43 40 47 62 44'], ['red', ring(20, 18, 7), -35, 6], ['red', ring(20, 18, 8)], ['blue', 'M38 44 L38 26 C39 22 46 22 47 26 L47 44'], ['red', 'M4 32 C6 28 8 25 11 23']]],
     snake: [64, 52, 'green', [['green', 'M6 40 C6 28 20 28 22 36 C24 46 38 46 38 34 C38 22 22 24 22 14 C22 4 44 4 46 14'], ['green', 'M6 44 C14 32 16 36 19 42 C26 52 44 48 42 34 C42 20 28 22 27 15 C28 9 40 9 42 15 C43 19 47 19 47 14'], ['red', ring(56, 28, 4)]]],
-    compound: [64, 52, 'violet', [['violet', 'M6 6 L28 6 L28 26 L6 26 Z', -35, 6], ['orange', 'M36 6 L58 6 L58 26 L36 26 Z', 35, 6], ['violet', 'M6 6 L28 6 L28 25 L6 25 L6 5'], ['orange', 'M36 6 L58 6 L58 25 L36 25 L36 5'], ['pink', 'M6 31 L28 31 L28 49 L6 49 L6 30'], ['green', 'M36 31 L58 31 L58 49 L36 49 L36 30'], ['green', 'M36 31 L58 31 L58 49 L36 49 Z', -35, 6]]],
+    compound: [64, 52, 'orange', [['blue', 'M6 6 L28 6 L28 26 L6 26 Z', -35, 6], ['orange', 'M36 6 L58 6 L58 26 L36 26 Z', 35, 6], ['ink', 'M6 6 L28 6 L28 25 L6 25 L6 5'], ['orange', 'M36 6 L58 6 L58 25 L36 25 L36 5'], ['red', 'M6 31 L28 31 L28 49 L6 49 L6 30'], ['green', 'M36 31 L58 31 L58 49 L36 49 L36 30'], ['green', 'M36 31 L58 31 L58 49 L36 49 Z', -35, 6]]],
   };
 
   const ready = {};
@@ -383,7 +391,7 @@
     return (shading ? [shade(d, angle, gap, s + 3)] : d.split(/(?=M)/)).map((part, i) => {
       let pts = sample(part);
       if (at) { const a = (at[2] * Math.PI) / 180; pts = pts.map(([x, y]) => [at[0] + x * Math.cos(a) - y * Math.sin(a), at[1] + x * Math.sin(a) + y * Math.cos(a)]); }
-      return ink(shading ? `${pen} ink-shade` : pen, shading ? 3.6 : 2.7, pts, s * 7 + i + name.length, { wobble: DRAWINGS[name][0] < 100 ? 0.4 : 0.8 });
+      return ink(shading ? `${pen} ink-shade` : pen, shading ? 4 : 3.1, pts, s * 7 + i + name.length, { wobble: DRAWINGS[name][0] < 100 ? 0.4 : 0.8 });
     });
   }));
 
@@ -404,12 +412,12 @@
     home: {
       strip: '.social-links', // on a phone the margin drawings stand in a row under this
       marks: [['Rishabh Karnawat', 'circle', 'blue'], ['economics, finance, and capital allocation', 'marker', 'marker'], ['children at Riley Hospital', 'marker', 'marker']],
-      beside: [['.intro p:nth-of-type(1)', 'gates', 'left', 'violet'], ['.intro p:nth-of-type(2)', 'chart', 'right', 'green'], ['.intro p:nth-of-type(3)', 'heart', 'left', 'red']],
-      tour: ['.wander', '.wander-link', ['pen', 'bubbles', 'crane', 'sapling', 'car', 'gamepad', 'marks']],
+      beside: [['.intro p:nth-of-type(1)', 'hoop', 'left', 'orange'], ['.intro p:nth-of-type(2)', 'chart', 'right', 'green'], ['.intro p:nth-of-type(3)', 'heli', 'left', 'red']],
+      tour: ['.wander', '.wander-link', ['pen', 'megaphone', 'crane', 'bull', 'car', 'gamepad', 'marks']],
     },
-    writings: { tour: ['.item-list', '.item', ['tangle', 'bulb', 'lens', 'cake']] },
+    writings: { tour: ['.item-list', '.item', ['tangle', 'bulb', 'lens', 'jersey']] },
     portfolio: { tour: ['.item-list', '.item', ['rickshaw', 'torch', 'rocket', 'factory']] },
-    x: { marks: [['people behind big ideas', 'marker', 'marker']], beside: [['.page-header', 'bubbles', 'right']] },
+    x: { marks: [['people behind big ideas', 'marker', 'marker']], beside: [['.page-header', 'megaphone', 'right']] },
     projects: { beside: [['.page-header', 'crane', 'right']] },
     provisioned: { marks: [['someday hope to own', 'marker', 'marker']], beside: [['.page-header', 'car', 'right']] },
 
@@ -425,7 +433,7 @@
 
     'the-unbearable-anxiety-of-being-just': {
       marks: [['being exceptional no longer appears to be an aspiration', 'marker', 'marker'], ['The word just carries an unintended confession', 'marker', 'marker'], ['not excess, but enough', 'circle', 'red'], ['a life need not be extraordinary to be meaningful', 'marker', 'marker']],
-      beside: [['.writing-article-header', 'tangle', 'right'], ['Through screens that never sleep', 'phone', 'left', 'violet']],
+      beside: [['.writing-article-header', 'tangle', 'right'], ['Through screens that never sleep', 'phone', 'left', 'ink']],
     },
     'the-talent-we-waste': {
       marks: [['most of the children who fall short will not fail for want of talent', 'marker', 'marker'], ['He calls it capitalization', 'circle', 'blue'], ['If talent is spread evenly but opportunity is not', 'marker', 'marker'], ['we already know how', 'circle', 'red']],
@@ -436,8 +444,8 @@
       beside: [['.writing-article-header', 'lens', 'right'], ['Those companies are selling shovels', 'shovel', 'left', 'orange'], ['It bent the slope', 'slope', 'right', 'green']],
     },
     '19-things-that-feel-true-enough-to-keep': {
-      marks: [['I turn 19 today', 'circle', 'pink'], ['something to add, not something to prove', 'marker', 'marker'], ['Life has seven slices', 'circle', 'orange'], ['Curiosity is the common thread', 'marker', 'marker'], ['Action creates information', 'circle', 'blue'], ['Ask them out', 'circle', 'red']],
-      beside: [['.writing-article-header', 'cake', 'right'], ['Everything runs on its own clock', 'clock', 'left', 'blue'], ['Life has seven slices', 'pie', 'right', 'orange'], ['Ask them out', 'heart', 'left', 'red']],
+      marks: [['I turn 19 today', 'circle', 'red'], ['something to add, not something to prove', 'marker', 'marker'], ['Life has seven slices', 'circle', 'orange'], ['Curiosity is the common thread', 'marker', 'marker'], ['Action creates information', 'circle', 'blue'], ['Ask them out', 'circle', 'red']],
+      beside: [['.writing-article-header', 'jersey', 'right'], ['Everything runs on its own clock', 'clock', 'left', 'blue'], ['Life has seven slices', 'pie', 'right', 'orange'], ['Ask them out', 'hoop', 'left', 'orange']],
     },
   };
 
@@ -471,7 +479,7 @@
       const a = -2.3 + (i / 39) * Math.PI * 2.22; const out = 0.97 + i * 0.0036; const c = bow(Math.cos(a));
       return [r.x + r.w / 2 + c * rx * (1 + i * 0.0009), r.y + r.h / 2 + bow(Math.sin(a)) * ry * out - c * Math.min(3, r.w * 0.015)];
     });
-    return [ink(pen, 2.2, sample(through(pts)), seed)];
+    return [ink(pen, 2.5, sample(through(pts)), seed)];
   };
   const marker = (list, pen, seed) => list.map((r, i) => ink(pen, r.h * 0.92, sample(`M${r.x - 3} ${r.y + r.h / 2 + 1} L${r.x + r.w + 3} ${r.y + r.h / 2 - 0.5}`), seed + i, { flat: true, wobble: 1 }));
   const brace = (r, side, pen) => {
@@ -581,7 +589,7 @@
   };
 
   // Point at a card and its name is circled
-  const PENS = ['blue', 'red', 'green', 'orange', 'violet', 'pink'];
+  const PENS = ['blue', 'red', 'green', 'orange', 'ink'];
   const addHover = () => {
     let on = null; let g = null; let count = 0;
     const off = () => { if (g) { const old = g; old.classList.add('is-going'); setTimeout(() => old.remove(), 300); } g = null; on = null; };
@@ -593,7 +601,7 @@
       if (!card) return;
       on = card; count += 1;
       g = over.appendChild(node('g'));
-      draw(g, circle(around(rects(rangeOf(card.querySelector('.project-card-title, .tweet-card-title, .provisioned-item-title')))), PENS[count % 6], count), { pace: 1.4 });
+      draw(g, circle(around(rects(rangeOf(card.querySelector('.project-card-title, .tweet-card-title, .provisioned-item-title')))), PENS[count % PENS.length], count), { pace: 1.4 });
     });
     container.addEventListener('pointerleave', off);
   };
