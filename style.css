@@ -3291,7 +3291,7 @@ body.page-secondary {
   margin: 10px 0 0;
   font-size: 16px;
   line-height: 1.5;
-  text-align: left;
+  text-align: justify;
   color: var(--text-main);
 }
 
@@ -3311,6 +3311,10 @@ body.page-secondary {
   font-size: 16.5px;
   line-height: 1.62;
   color: var(--text-main);
+  text-align: justify;
+}
+
+.writing-article-body :is(h2, h3, h4, .writing-subsection-title) {
   text-align: left;
 }
 
@@ -3593,6 +3597,19 @@ body.page-secondary {
 
 /* ---- phones ---- */
 @media (max-width: 700px) {
+  /* in a narrow column a long word may split at the end of a line, so the spaces stay even */
+  .project-page-tagline,
+  .project-page-text,
+  .writing-article-subtitle,
+  .writing-article-body p,
+  .writing-article-body li {
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
+
+  .page-section .corner-br p { text-align: justify; }
+
   .corners {
     display: grid;
     grid-template: none;
