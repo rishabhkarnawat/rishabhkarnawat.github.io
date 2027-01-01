@@ -92,8 +92,11 @@ function renderWritingsList(container, posts) {
     .filter((post) => sanitizeSlug(post.slug))
     .slice(0, limit);
 
-  container.innerHTML = items.map((post, i) => `
-    <a href="${writingHref(post.slug)}" class="row" data-part="${i}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)} <span class="note">${escapeHtml(post.date)}</span></a>
+  container.innerHTML = items.map((post) => `
+    <a href="${writingHref(post.slug)}" class="item item-link" target="_blank" rel="noopener noreferrer">
+      <span class="item-title">${escapeHtml(post.title)}</span>
+      <span class="item-desc">${escapeHtml(post.date)}</span>
+    </a>
   `).join('');
 }
 

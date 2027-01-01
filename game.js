@@ -429,7 +429,7 @@
 
         if (state.over) {
           ctx.fillStyle = ink();
-          ctx.font = '500 15px "Helvetica Neue", Helvetica, Arial, sans-serif';
+          ctx.font = '500 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText('Game over', W / 2, 60);
         }
@@ -572,7 +572,7 @@
         if (over) {
           ctx.clearRect(0, S / 2 - 26, S, 52);
           ctx.fillStyle = ink();
-          ctx.font = '500 15px "Helvetica Neue", Helvetica, Arial, sans-serif';
+          ctx.font = '500 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(`Game over · ${score}`, S / 2, S / 2 + 5);
         }
@@ -733,10 +733,6 @@
   let cleanup = null;
   let keyHandler = null;
   let previouslyFocused = null;
-  // kept between visits to the menu, so it is only built once
-  const gears = document.createElement('div');
-  gears.className = 'machine';
-  gears.dataset.machine = 'gears';
 
   function build() {
     modal = document.createElement('div');
@@ -779,15 +775,20 @@
     teardown();
     backBtn.hidden = true;
     titleEl.textContent = 'Play';
-    board.className = 'play-board play-board--menu';
-    board.innerHTML = `<div class="rows">${GAMES.map((g, i) => `
-      <button type="button" class="row" data-game="${g.id}" data-part="${i}">${g.title} <span class="note">${g.blurb}</span></button>`).join('')}</div>`;
-    board.append(gears);
-    window.Machine.all(gears.parentNode);
-    board.querySelectorAll('[data-game]').forEach((card) => {
+    board.className = 'play-board';
+    board.innerHTML = `<div class="play-menu">${GAMES.map((g) => `
+      <button type="button" class="play-card" data-game="${g.id}">
+        <span class="play-icon" data-sketch="${g.id}" aria-hidden="true"></span>
+        <span class="play-card-body">
+          <span class="play-card-title">${g.title}</span>
+          <span class="play-card-desc">${g.blurb}</span>
+        </span>
+      </button>`).join('')}</div>`;
+    window.Pens.fill(board);
+    board.querySelectorAll('.play-card').forEach((card) => {
       card.addEventListener('click', () => launch(card.dataset.game));
     });
-    const first = board.querySelector('[data-game]');
+    const first = board.querySelector('.play-card');
     if (first) first.focus();
   }
 

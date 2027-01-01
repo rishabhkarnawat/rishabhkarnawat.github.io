@@ -45,7 +45,6 @@
   let textEl = null;
   let authorEl = null;
   let listEl = null;
-  let wheel = null;
   let listItems = [];
   let currentIndex = 0;
   let generation = 0;
@@ -67,7 +66,6 @@
   function showQuote(index) {
     currentIndex = ((index % QUOTES.length) + QUOTES.length) % QUOTES.length;
     const quote = QUOTES[currentIndex];
-    wheel?.set(currentIndex);
 
     generation += 1;
     const gen = generation;
@@ -230,8 +228,8 @@
       '<button type="button" class="quotes-toggle-btn" data-quotes-view="list" aria-label="List view">' + LIST_ICON + '</button>' +
       '</div>' +
       '<button type="button" class="quotes-close" aria-label="Close">&times;</button>' +
-      '<div class="machine" data-machine="wheel"></div>' +
       '<div class="quotes-stage">' +
+      '<div class="quotes-sketch" data-sketch="marks" aria-hidden="true"></div>' +
       '<div class="quotes-typed" aria-live="polite">' +
       '<span class="quotes-typed-text" data-quotes-text></span>' +
       '<span class="quotes-cursor" aria-hidden="true"></span>' +
@@ -245,15 +243,12 @@
       '<div class="quotes-list" data-quotes-list></div>';
 
     document.body.appendChild(modal);
+    window.Pens.fill(modal);
 
     stageEl = modal.querySelector('.quotes-typed');
     textEl = modal.querySelector('[data-quotes-text]');
     authorEl = modal.querySelector('[data-quotes-author]');
     listEl = modal.querySelector('[data-quotes-list]');
-
-    // A turbine wheel with one blade for each quote
-    window.Machine.all(modal);
-    wheel = modal.querySelector('.machine').stage;
 
     modal.querySelector('.quotes-close').addEventListener('click', closeModal);
     modal.querySelector('[data-quotes-prev]').addEventListener('click', () => showQuote(currentIndex - 1));

@@ -20,33 +20,26 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="../darkmode.png">
 
-  <link rel="stylesheet" href="/style.css?v=20261231l">
-  <script>try{if(localStorage.getItem('theme')==='white')document.documentElement.classList.add('white');}catch(e){}</script>
+  <link rel="stylesheet" href="/style.css?v=20270101a">
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
 </head>
 
-<body class="page-section">
-  <main class="corners">
-    <div class="corner corner-tl">
-      <a href="../" class="home-link">Rishabh Karnawat</a>
+<body data-pens="writings" class="page-secondary page-section">
+  <div class="container fade-in">
+    <a href="../" class="back-link">Back to home</a>
+
+    <header class="page-header">
       <h1 class="page-title">Writings</h1>
-    </div>
-    <nav class="corner corner-tr options" aria-label="Pages">
-      <a href="../">home</a>
-      <a href="../writings/" aria-current="page">writing</a>
-      <a href="../x/">on x</a>
-      <a href="../projects/">projects</a>
-      <a href="../portfolio/">portfolio</a>
-      <a href="../provisioned/">provisioned</a>
-    </nav>
-    <div class="machine" data-machine="spool" role="img" aria-label="Four compressor discs on a shaft"></div>
-    <div class="corner corner-bl rows" data-writings-list></div>
-    <div class="corner corner-br">
-      <p>Essays and notes — read here, or on Substack.</p>
-    </div>
-  </main>
-  <script src="/script.js?v=20261231f"></script>
-  <script src="/machine.js?v=12"></script>
-  <script src="/writings/writings.js?v=16"></script>
+      <p class="page-desc">Essays and notes — read here, or on Substack.</p>
+    </header>
+
+    <main>
+      <div class="item-list" data-writings-list></div>
+    </main>
+  </div>
+  <script src="/script.js?v=20270101a"></script>
+  <script src="/writings/writings.js?v=20270101a"></script>
+  <script src="/pens.js?v=20270101a"></script>
 </body>
 
 </html>

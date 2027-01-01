@@ -13,37 +13,56 @@
   <meta property="og:description" content="Projects by Rishabh Karnawat.">
   <meta property="og:image" content="../darkmode.png">
   <link rel="icon" type="image/png" href="../darkmode.png">
-  <link rel="stylesheet" href="../style.css?v=20261231l">
-  <script>try{if(localStorage.getItem('theme')==='white')document.documentElement.classList.add('white');}catch(e){}</script>
+  <link rel="stylesheet" href="../style.css?v=20270101a">
+  <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
 </head>
 
-<body class="page-section">
-  <main class="corners">
-    <div class="corner corner-tl">
-      <a href="../" class="home-link">Rishabh Karnawat</a>
+<body data-pens="projects" class="page-secondary page-section">
+  <div class="container fade-in">
+    <a href="../" class="back-link">Back to home</a>
+
+    <header class="page-header">
       <h1 class="page-title">Projects</h1>
-    </div>
-    <nav class="corner corner-tr options" aria-label="Pages">
-      <a href="../">home</a>
-      <a href="../writings/">writing</a>
-      <a href="../x/">on x</a>
-      <a href="../projects/" aria-current="page">projects</a>
-      <a href="../portfolio/">portfolio</a>
-      <a href="../provisioned/">provisioned</a>
-    </nav>
-    <div class="machine" data-machine="gearbox" role="img" aria-label="A planetary gearbox with four planets"></div>
-    <div class="corner corner-bl rows">
-      <a class="row" href="iub-simulator/" data-part="0" target="_blank" rel="noopener noreferrer">IUB Simulator <span class="note">a 3D game of the IU Bloomington campus</span></a>
-      <a class="row" href="trailmark/" data-part="1" target="_blank" rel="noopener noreferrer">Trailmark <span class="note">an iOS app for the 63 US National Parks</span></a>
-      <a class="row" href="whoop-mcp/" data-part="2" target="_blank" rel="noopener noreferrer">Whoop MCP <span class="note">an MCP server for Whoop</span></a>
-      <a class="row" href="roevela/" data-part="3" target="_blank" rel="noopener noreferrer">Roevela <span class="note">an idea of what a travel company should be</span></a>
-    </div>
-    <div class="corner corner-br">
-      <p>Things I've made.</p>
-    </div>
-  </main>
-  <script src="/script.js?v=20261231f"></script>
-  <script src="/machine.js?v=12"></script>
+      <p class="page-desc">Things I've made.</p>
+    </header>
+
+    <main>
+      <div class="projects-grid">
+        <a href="iub-simulator/" class="project-card" target="_blank" rel="noopener noreferrer">
+          <div class="project-card-image">
+            <img src="../assets/projects/iub-simulator/poster.jpg" alt="IUB Simulator">
+          </div>
+          <span class="project-card-title">IUB Simulator</span>
+          <span class="project-card-label">a 3D game of the IU Bloomington campus</span>
+        </a>
+        <a href="trailmark/" class="project-card" target="_blank" rel="noopener noreferrer">
+          <div class="project-card-image">
+            <img src="../assets/projects/trailmark/trailmarkposter.png" alt="Trailmark">
+          </div>
+          <span class="project-card-title">Trailmark</span>
+          <span class="project-card-label">an iOS app for the 63 US National Parks</span>
+        </a>
+        <a href="whoop-mcp/" class="project-card" target="_blank" rel="noopener noreferrer">
+          <div class="project-card-image">
+            <img src="../assets/projects/whoop-mcp/whoopposter.png" alt="Whoop MCP">
+          </div>
+          <span class="project-card-title">Whoop MCP</span>
+          <span class="project-card-label">an MCP server for Whoop</span>
+        </a>
+        <a href="roevela/" class="project-card" target="_blank" rel="noopener noreferrer">
+          <div class="project-card-image">
+            <img src="../assets/projects/roevela/roevelaposter.jpg" alt="Roevela">
+          </div>
+          <span class="project-card-title">Roevela</span>
+          <span class="project-card-label">an idea of what a travel company should be</span>
+        </a>
+      </div>
+    </main>
+  </div>
+  <script src="../script.js?v=20270101a"></script>
+  <script src="/provisioned/provisioned.js?v=20270101a"></script>
+  <script src="/mobile-flow.js?v=20270101a"></script>
+  <script src="/pens.js?v=20270101a"></script>
 </body>
 
 </html>
