@@ -22,7 +22,10 @@ function all(root = document) {
   const opened = (name, over) => {
     RING.forEach(([n]) => link(n).classList.toggle('is-lit', n === (over || name)));
     caption.classList.toggle('is-shown', Boolean(name));
-    if (name) caption.querySelector('strong').textContent = title(link(name));
+    el.parentElement.classList.toggle('is-open', Boolean(name));
+    if (!name) return;
+    caption.querySelector('strong').textContent = title(link(name));
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // on a small phone
   };
   const list = ring ? RING : RING.filter(([, make]) => make === ALL[el.dataset.machine]);
   const stage = mount(el, list.map(([name, make]) => [name, () => { dress(name); return make(); }]), ring ? { opened, enter: (name) => link(name).click() } : {});

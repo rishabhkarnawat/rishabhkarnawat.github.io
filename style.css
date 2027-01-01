@@ -2899,6 +2899,11 @@ body.page-section {
   color: var(--text-main);
 }
 
+/* The intro is a clean block: both sides line up */
+.page-explore .corner-tl p {
+  text-align: justify;
+}
+
 .corner p + p {
   margin-top: 0.9em;
 }
@@ -3103,6 +3108,8 @@ body.page-section {
 
 @media (min-width: 1001px) {
   .page-section .corner-br { text-align: right; }
+  /* at this width the words fill every line, so the last one can reach the edge too */
+  .page-explore .corner-tl p { width: 332px; text-align-last: justify; }
 }
 
 /* Lists */
@@ -3510,7 +3517,15 @@ body.page-secondary {
     font-size: 16px;
   }
 
+  /* black or white page: always in the top right corner */
+  .corners { position: relative; }
+  .corner-tr { position: static; z-index: 1; }
   .options .light-toggle {
+    position: absolute;
+    top: calc(var(--pad) - 11px);
+    right: var(--pad);
+    width: 44px;
+    height: 44px;
     margin: 0;
   }
 
@@ -3568,4 +3583,84 @@ body.page-secondary {
     justify-self: start;
     margin: 14px 0 0;
   }
+}
+
+/* ---- phones ---- */
+@media (max-width: 700px) {
+  .corners {
+    display: grid;
+    grid-template: none;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "tl tl" "machine machine" "tr more" "links links" "br br";
+    gap: 0;
+  }
+
+  .corners .machine {
+    grid-area: machine;
+    height: clamp(240px, calc(100svh - 372px), 430px);
+  }
+
+  /* on the home page the picture runs on behind the menu, and the menu makes way for an opened machine */
+  .page-explore .corners .machine {
+    --menu: 172px;
+    height: calc(clamp(240px, 100svh - 372px, 430px) + var(--menu));
+    margin-bottom: calc(var(--menu) * -1);
+  }
+
+  .corner-tr a,
+  .corner-bl .options,
+  .corners .social-links {
+    z-index: 1;
+    transition: opacity 0.3s ease, visibility 0s;
+  }
+
+  .is-open .corner-tr a,
+  .is-open .corner-bl .options,
+  .is-open .social-links {
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 0.3s;
+  }
+
+  .is-open .corner-tr { pointer-events: none; }
+  .is-open .light-toggle { pointer-events: auto; }
+
+  /* the words keep the same line breaks on every phone, so both sides can line up */
+  .page-explore .corner-tl p {
+    font-size: min(calc((100vw - 2 * var(--pad)) * 0.04335), 17px);
+    text-align-last: justify;
+  }
+
+  /* one menu in tidy columns */
+  .corner-bl:has(.social-links) { display: contents; }
+  .corner-tr.options,
+  .corner-bl .options {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(3, 40px);
+    align-items: center;
+    gap: 0;
+  }
+
+  .corner-tr.options { justify-content: start; column-gap: 15vw; margin: 0; }
+  .corner-bl .options { grid-area: more; justify-items: end; }
+
+  .corners .social-links {
+    grid-area: links;
+    justify-content: space-between;
+    margin: 8px -11px 0;
+  }
+
+  .page-explore .corner-br { margin-top: 34px; }
+
+  .page-section .corners {
+    grid-template-columns: 1fr;
+    grid-template-areas: "tl" "br" "machine" "bl" "tr";
+  }
+
+  .page-section .corner-br { place-self: start; margin-top: 14px; }
+  .page-section .corner-bl { margin-bottom: 34px; }
+  .page-section .corners .machine { height: min(84vw, 50svh); }
+  .page-provisioned .corner-tr.options { margin-top: 18px; }
+  .page-section .corner-tr.options { grid-template-rows: repeat(2, 40px); justify-content: space-between; column-gap: 0; }
 }

@@ -130,7 +130,7 @@ export function mount(el, list, { opened, enter } = {}) {
 
   // ---- state
   const spin = new Glide(0, 0.5), pace = new Glide(0, 0.8), away = new Glide(ring ? 1 : 0, 0.7), tilt = [new Glide(0, 0.5), new Glide(0, 0.5)];
-  let chosen = ring ? -1 : 0, over = -1, picked = null, index = null, born = 0, ready = false, box = null, tall = false;
+  let chosen = ring ? -1 : 0, over = -1, picked = null, index = null, born = 0, ready = false, box = null, tall = false, below = 0;
   let seen = true, last = 0, raf = 0, drag = null, beats = 0, spent = 0, level = 0, restful = 0;
   const covered = () => document.body.matches('.game-open, .quotes-open') && !el.closest('[role="dialog"]');
   const slot = () => TAU / crew.length;
@@ -138,7 +138,8 @@ export function mount(el, list, { opened, enter } = {}) {
   function size() {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    box = r; tall = r.width < r.height * 1.15;
+    box = r; tall = r.width < r.height * 1.15 || r.width < 700;
+    below = ring ? Math.max(0, -parseFloat(getComputedStyle(el).marginBottom)) : 0; // on a phone the picture runs on behind the menu
     // a slow graphics chip gets fewer pixels
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, [r.width < 700 ? 2 : 1.75, 1.3, 1][level]));
     renderer.setSize(r.width, r.height, false);
@@ -153,7 +154,7 @@ export function mount(el, list, { opened, enter } = {}) {
   function fit(c) {
     const pose = poseOf(c.machine), big = TALL / Math.max(pose.high, pose.wide / camera.aspect), lift = (pose.lift || 0) * big;
     if (!ring) return { big, lift };
-    const b = c.room[tall ? 1 : 0], low = -Math.min(b.min.y, c.machine.floor[2]) * 0.91, top = b.max.y * 0.91, free = TALL * (1 - 96 / box.height);
+    const b = c.room[tall ? 1 : 0], low = -Math.min(b.min.y, c.machine.floor[2]) * 0.91, top = b.max.y * 0.91, free = TALL * (1 - 84 / box.height);
     const k = Math.min(big, free / (low + top));
     return { big: k, lift: Math.max(lift, TALL / 2 - free + low * k) };
   }
@@ -178,7 +179,9 @@ export function mount(el, list, { opened, enter } = {}) {
     const wide = TALL * camera.aspect, stacked = box.height < innerHeight * 0.9;
     // smaller in a short window, where the words need the room; larger when the words are above and below it
     const snug = tall ? 1 : stacked ? Math.min(1.5, wide / 17) : clamp((box.height - 200) / 560, 0.6, 1);
-    const R = tall ? wide * 0.335 : stacked ? 5 * snug : Math.min(wide * 0.272, 5) * mix(0.6, 1, snug), V = tall ? 2.35 : 1.36 * snug;
+    // on a phone the ring is seen from closer, large in front and small at the back, and stays above the menu
+    const shift = (below / box.height) * TALL, high = TALL - shift, size = Math.min(wide * 0.205, high * 0.245);
+    const R = tall ? wide * 0.405 : stacked ? 5 * snug : Math.min(wide * 0.272, 5) * mix(0.6, 1, snug), V = tall ? (high * 0.9 - size) / 2 : 1.36 * snug;
 
     const pick = ring && picked ? crew.findIndex((c) => c.name === picked) : -1;
     if (ring) {
@@ -197,7 +200,7 @@ export function mount(el, list, { opened, enter } = {}) {
       const m = c.machine, pose = poseOf(m), mine = i === chosen;
       c.near.to = mine ? 1 : 0;
       // even spacing along the flat path: quicker round the sides, slower across the front
-      const f = clamp(c.near.step(dt, calm)), turn = spin.x + i * slot(), a = turn - (tall ? 0.05 : 0.2) * Math.sin(turn * 2), ahead = Math.cos(a), g = away.x * (1 - f);
+      const f = clamp(c.near.step(dt, calm)), turn = spin.x + i * slot(), a = turn - (tall ? 0.08 : 0.2) * Math.sin(turn * 2), ahead = Math.cos(a), g = away.x * (1 - f);
       closest = Math.max(closest, f);
       if (ring) { const u = clamp((f - 0.45) / 0.55); c.open.to = mine ? 0.9 * u * u * (3 - 2 * u) : 0; } // it starts to open while it is still arriving
       c.open.step(dt, calm);
@@ -215,9 +218,11 @@ export function mount(el, list, { opened, enter } = {}) {
       const casting = shown < 0.5;
       if (casting !== c.casting) { c.casting = casting; c.solids.forEach((s) => { s.castShadow = casting; }); }
 
-      const spread = 1 + g * 0.55, big = c.fit.big * (ring ? 1 - 0.1 * c.open.x : 1), little = c.small * (tall ? 1.02 : snug) * mix(0.82, 1.12, (ahead + 1) / 2) * c.lift.x;
+      const spread = 1 + g * 0.55, big = c.fit.big * (ring ? 1 - 0.1 * c.open.x : 1), deep = tall ? mix(0.6, 1.5, ((ahead + 1) / 2) ** 1.4) : 0;
+      c.span = (tall ? (size / 1.68) * deep : snug * mix(0.82, 1.12, (ahead + 1) / 2)) * c.lift.x;
+      const little = c.small * c.span;
       // nearer machines swing wider than the far ones, so neighbours do not touch
-      c.root.position.set(Math.sin(a) * R * (1 + 0.27 * ahead) * spread * (1 - f), mix((tall || stacked ? 0 : mix(1.15, 0.74, snug)) - ahead * V * spread, c.fit.lift, f), ahead * 3.2 * (1 - f));
+      c.root.position.set(Math.sin(a) * R * (tall ? deep : 1 + 0.27 * ahead) * spread * (1 - f), mix((tall ? size / 4 + shift / 2 : stacked ? 0 : mix(1.15, 0.74, snug)) - ahead * V * spread, c.fit.lift, f), ahead * 3.2 * (1 - f));
       c.root.scale.setScalar(Math.exp(mix(Math.log(little), Math.log(big), f)));
 
       if (!drag || !mine) c.pitch.to *= Math.exp(-dt * 0.9);
@@ -285,7 +290,7 @@ export function mount(el, list, { opened, enter } = {}) {
     crew.forEach((c, i) => {
       if (!c.root.visible || c.hide.x > 0.9) return;
       const at = spot(c.root.position);
-      if (Math.hypot(x - at.x, (y - at.y) * 1.1) < 1.1 * at.near * (r.height / TALL) && at.z > depth) { best = i; depth = at.z; }
+      if (Math.hypot(x - at.x, (y - at.y) * 1.1) < 1.1 * c.span * at.near * (r.height / TALL) && at.z > depth) { best = i; depth = at.z; }
     });
     return best;
   }
