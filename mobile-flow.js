@@ -4,21 +4,21 @@
    this is a separate copy shown only under 640px. */
 (function () {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   function wrapOffset(offset, count) {
     let o = ((offset % count) + count) % count;
     if (o > count / 2) o -= count;
     return o;
   }
 
-  function makeFlow({ source, cardSelector, axis, label, className }) {
-    const originals = Array.from(source.querySelectorAll(cardSelector));
+  function makeFlow(source) {
+    const originals = Array.from(source.querySelectorAll('.tweet-card'));
     const count = originals.length;
-    if (count < 2) return;
 
     const root = document.createElement('div');
-    root.className = `mflow mflow--${axis} ${className}`;
+    root.className = 'mflow mflow--y mflow-tweets';
     root.setAttribute('aria-roledescription', 'carousel');
-    root.setAttribute('aria-label', label);
+    root.setAttribute('aria-label', 'Tweets');
     root.innerHTML = `
       <button type="button" class="mflow-btn mflow-btn-prev" aria-label="Previous">previous</button>
       <div class="mflow-viewport"><div class="mflow-stage"></div></div>
@@ -39,10 +39,7 @@
     let autoTimer = 0;
     let resumeTimer = 0;
 
-    const spacing = () => {
-      const r = viewport.getBoundingClientRect();
-      return axis === 'y' ? Math.max(70, r.height * 0.3) : Math.max(110, r.width * 0.42);
-    };
+    const spacing = () => Math.max(70, viewport.getBoundingClientRect().height * 0.3);
 
     function layout(animate) {
       const s = spacing();
@@ -50,7 +47,7 @@
       cards.forEach((card, i) => {
         const o = wrapOffset(i - pos, count);
         const a = Math.abs(o);
-        const visible = a <= (axis === 'y' ? 1.4 : 1.6);
+        const visible = a <= 1.4;
         card.style.transition = animate ? '' : 'none';
         if (!visible) {
           card.style.opacity = '0';
@@ -59,12 +56,10 @@
           return;
         }
         const depth = -(a * 46 + a * a * 18);
-        const scale = Math.max(0.7, 1 - a * (axis === 'y' ? 0.1 : 0.16));
-        const opacity = Math.max(0.25, 1 - a * (axis === 'y' ? 0.34 : 0.3));
-        const tilt = Math.max(-60, Math.min(60, o * (axis === 'y' ? -32 : -48)));
-        card.style.transform = axis === 'y'
-          ? `translateY(${(o * s).toFixed(1)}px) translateZ(${depth.toFixed(1)}px) rotateX(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`
-          : `translateX(${(o * s).toFixed(1)}px) translateZ(${depth.toFixed(1)}px) rotateY(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        const scale = Math.max(0.7, 1 - a * 0.1);
+        const opacity = Math.max(0.25, 1 - a * 0.34);
+        const tilt = Math.max(-60, Math.min(60, o * -32));
+        card.style.transform = `translateY(${(o * s).toFixed(1)}px) translateZ(${depth.toFixed(1)}px) rotateX(${tilt.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
         card.style.visibility = 'visible';
         card.style.pointerEvents = 'auto';
@@ -92,7 +87,7 @@
       autoTimer = setInterval(() => {
         if (document.hidden || !root.offsetParent) return;
         goTo(Math.round(pos) + 1);
-      }, axis === 'y' ? 3600 : 4200);
+      }, 3600);
     }
 
     root.querySelector('.mflow-btn-prev').addEventListener('click', () => { pauseAuto(); goTo(Math.round(pos) - 1); });
@@ -101,12 +96,12 @@
     viewport.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       pauseAuto();
-      drag = { id: e.pointerId, start: axis === 'y' ? e.clientY : e.clientX, startPos: pos, last: 0, t: performance.now(), v: 0, moved: false };
+      drag = { id: e.pointerId, start: e.clientY, startPos: pos, t: performance.now(), v: 0, moved: false };
     });
 
     viewport.addEventListener('pointermove', (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      const now = axis === 'y' ? e.clientY : e.clientX;
+      const now = e.clientY;
       const delta = now - drag.start;
       if (!drag.moved && Math.abs(delta) < 8) return;
       if (!drag.moved) {
@@ -157,11 +152,5 @@
     startAuto();
   }
 
-  function init() {
-    const tweets = document.querySelector('.tweet-grid');
-    if (tweets) makeFlow({ source: tweets, cardSelector: '.tweet-card', axis: 'y', label: 'Tweets', className: 'mflow-tweets' });
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  document.addEventListener('DOMContentLoaded', () => makeFlow(document.querySelector('.tweet-grid')));
 })();

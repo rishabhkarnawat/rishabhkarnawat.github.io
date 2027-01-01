@@ -11,22 +11,6 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function sanitizeSlug(slug) {
-  if (!slug || typeof slug !== 'string' || !/^[a-z0-9-]+$/i.test(slug)) {
-    return null;
-  }
-
-  return slug;
-}
-
-function sanitizeInternalHref(href, fallback = '/writings/') {
-  if (typeof href === 'string' && href.startsWith('/') && !href.startsWith('//')) {
-    return href;
-  }
-
-  return fallback;
-}
-
 function sanitizeExternalUrl(url) {
   if (!url || typeof url !== 'string') {
     return null;
@@ -53,47 +37,9 @@ async function fetchWritingsPosts() {
   return data.posts || [];
 }
 
-function getEmbeddedWritingPost() {
-  const dataEl = document.getElementById('writing-post-data');
-  if (!dataEl) {
-    return null;
-  }
-
-  try {
-    return JSON.parse(dataEl.textContent);
-  } catch {
-    return null;
-  }
-}
-
-function getWritingSlugFromPath() {
-  const parts = window.location.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
-  const writingsIndex = parts.lastIndexOf('writings');
-  if (writingsIndex === -1 || writingsIndex === parts.length - 1) {
-    return null;
-  }
-
-  const slug = parts[writingsIndex + 1];
-  if (!slug || slug === 'index.html') {
-    return null;
-  }
-
-  return slug;
-}
-
-function writingHref(slug) {
-  const safeSlug = sanitizeSlug(slug);
-  return safeSlug ? `/writings/${safeSlug}/` : '/writings/';
-}
-
 function renderWritingsList(container, posts) {
-  const limit = Number(container.dataset.writingsLimit || posts.length);
-  const items = posts
-    .filter((post) => sanitizeSlug(post.slug))
-    .slice(0, limit);
-
-  container.innerHTML = items.map((post) => `
-    <a href="${writingHref(post.slug)}" class="item item-link" target="_blank" rel="noopener noreferrer">
+  container.innerHTML = posts.map((post) => `
+    <a href="/writings/${escapeHtml(post.slug)}/" class="item item-link" target="_blank" rel="noopener noreferrer">
       <span class="item-title">${escapeHtml(post.title)}</span>
       <span class="item-desc">${escapeHtml(post.date)}</span>
     </a>
@@ -101,14 +47,6 @@ function renderWritingsList(container, posts) {
 }
 
 function renderWritingArticle(container, post) {
-  document.title = `${post.title} — Rishabh Karnawat`;
-
-  const description = post.subtitle || post.intro?.[0] || post.title;
-  const metaDescription = document.querySelector('meta[name="description"]');
-  if (metaDescription) {
-    metaDescription.setAttribute('content', description);
-  }
-
   const introHtml = (post.intro || [])
     .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
     .join('');
@@ -158,7 +96,6 @@ function renderWritingArticle(container, post) {
     .map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`)
     .join('');
 
-  const backHref = sanitizeInternalHref(container.dataset.writingsBack);
   const substackUrl = sanitizeExternalUrl(post.substackUrl);
   const substackLinkHtml = substackUrl
     ? `<a href="${escapeHtml(substackUrl)}" class="writing-substack-link" target="_blank" rel="noopener noreferrer" aria-label="Read on Substack">
@@ -167,7 +104,7 @@ function renderWritingArticle(container, post) {
     : '';
 
   container.innerHTML = `
-    <a href="${escapeHtml(backHref)}" class="back-link">Back to Writings</a>
+    <a href="/writings/" class="back-link">Back to Writings</a>
 
     <article class="writing-article">
       <header class="writing-article-header">
@@ -189,55 +126,15 @@ function renderWritingArticle(container, post) {
 }
 
 async function initWritings() {
-  const listContainers = document.querySelectorAll('[data-writings-list]');
-  const articleContainer = document.querySelector('[data-writing-article]');
-
-  if (!listContainers.length && !articleContainer) {
-    return;
+  const article = document.querySelector('[data-writing-article]');
+  if (article) {
+    renderWritingArticle(article, JSON.parse(document.getElementById('writing-post-data').textContent));
   }
 
-  if (articleContainer) {
-    const embeddedPost = getEmbeddedWritingPost();
-    if (embeddedPost) {
-      renderWritingArticle(articleContainer, embeddedPost);
-    }
-  }
-
-  try {
-    const posts = await fetchWritingsPosts();
-
-    listContainers.forEach((container) => {
-      renderWritingsList(container, posts);
-    });
-
-    if (articleContainer && !getEmbeddedWritingPost()) {
-      const slug = articleContainer.dataset.writingSlug || getWritingSlugFromPath();
-      const post = posts.find((entry) => entry.slug === slug);
-
-      if (!post) {
-        const backHref = sanitizeInternalHref(articleContainer.dataset.writingsBack);
-        articleContainer.innerHTML = `
-          <a href="${escapeHtml(backHref)}" class="back-link">Back to Writings</a>
-          <p class="page-desc">This writing could not be found.</p>
-        `;
-        return;
-      }
-
-      renderWritingArticle(articleContainer, post);
-    }
-  } catch {
-    if (articleContainer && !articleContainer.querySelector('.writing-article')) {
-      const backHref = sanitizeInternalHref(articleContainer.dataset.writingsBack);
-      articleContainer.innerHTML = `
-        <a href="${escapeHtml(backHref)}" class="back-link">Back to Writings</a>
-        <p class="page-desc">Could not load this writing. Please try again later.</p>
-      `;
-    }
+  const list = document.querySelector('[data-writings-list]');
+  if (list) {
+    renderWritingsList(list, await fetchWritingsPosts());
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initWritings);
-} else {
-  initWritings();
-}
+document.addEventListener('DOMContentLoaded', initWritings);

@@ -1,5 +1,4 @@
 const PROVISIONED_ITEMS_URL = '/provisioned/items.json?v=20260815b';
-const PROVISIONED_PAGE_URL = '/provisioned';
 const CAROUSEL_SPIN_SPEED = 18;
 const CAROUSEL_DRAG_SENSITIVITY = 0.62;
 const CAROUSEL_TOUCH_DRAG_SENSITIVITY = 1;
@@ -19,53 +18,8 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function sanitizeProvisionedId(id) {
-  if (!id || typeof id !== 'string' || !/^[a-z0-9-]+$/i.test(id)) {
-    return null;
-  }
-
-  return id;
-}
-
 function resolveProvisionedAssetUrl(path) {
-  if (!path) {
-    return '';
-  }
-
-  if (path.startsWith('/')) {
-    return path;
-  }
-
   return `/${path}`;
-}
-
-function sanitizeImagePath(path) {
-  if (typeof path !== 'string' || !path.startsWith('assets/provisioned/')) {
-    return null;
-  }
-
-  if (path.includes('..')) {
-    return null;
-  }
-
-  return path;
-}
-
-function sanitizeExternalUrl(url) {
-  if (!url || typeof url !== 'string') {
-    return null;
-  }
-
-  try {
-    const parsed = new URL(url, window.location.origin);
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return parsed.href;
-    }
-  } catch {
-    return null;
-  }
-
-  return null;
 }
 
 async function fetchProvisionedItems() {
@@ -77,121 +31,36 @@ async function fetchProvisionedItems() {
   return response.json();
 }
 
-function sanitizeCategoryId(id) {
-  if (!id || typeof id !== 'string' || !/^[a-z0-9-]+$/i.test(id)) {
-    return null;
-  }
-
-  return id;
-}
-
-function normalizeProvisionedCategories(data) {
-  const categories = Array.isArray(data?.categories) ? data.categories : [];
-
-  return categories
-    .map((category) => {
-      const id = sanitizeCategoryId(category?.id);
-      if (!id) {
-        return null;
-      }
-
-      return {
-        id,
-        title: typeof category.title === 'string' && category.title.trim()
-          ? category.title.trim()
-          : id,
-      };
-    })
-    .filter(Boolean);
-}
-
-function normalizeProvisionedItems(data, categories) {
-  const items = Array.isArray(data?.items) ? data.items : [];
-  const validCategoryIds = new Set(categories.map((category) => category.id));
-
-  return items
-    .map((item, index) => {
-      const id = sanitizeProvisionedId(item?.id);
-      const image = sanitizeImagePath(item?.image);
-
-      if (!id || !image) {
-        return null;
-      }
-
-      const category = sanitizeCategoryId(item?.category);
-      const resolvedCategory = category && validCategoryIds.has(category) ? category : categories[0]?.id || '';
-
-      return {
-        id,
-        title: typeof item.title === 'string' ? item.title.trim() : '',
-        description: typeof item.description === 'string' ? item.description.trim() : '',
-        info: typeof item.info === 'string' ? item.info.trim() : '',
-        image,
-        link: sanitizeExternalUrl(item?.link),
-        category: resolvedCategory,
-        sortIndex: index,
-      };
-    })
-    .filter(Boolean);
-}
-
-function sortItemsByCategory(items, categories) {
-  const rank = new Map(categories.map((category, index) => [category.id, index]));
-
-  return [...items].sort((a, b) => {
-    const categoryRankA = rank.get(a.category) ?? Number.MAX_SAFE_INTEGER;
-    const categoryRankB = rank.get(b.category) ?? Number.MAX_SAFE_INTEGER;
-
-    if (categoryRankA !== categoryRankB) {
-      return categoryRankA - categoryRankB;
-    }
-
-    return a.sortIndex - b.sortIndex;
-  });
-}
-
-function renderProvisionedEmpty(container) {
-  container.innerHTML = `
-    <p class="provisioned-empty">No items yet. Add wishlist images to get started.</p>
-  `;
+// In the order of the categories; inside one, as they are in the file
+function sortItemsByCategory({ items, categories }) {
+  const rank = (item) => categories.findIndex((category) => category.id === item.category);
+  return [...items].sort((a, b) => rank(a) - rank(b));
 }
 
 function renderProvisionedCarousel(container, items) {
-  if (items.length === 0) {
-    renderProvisionedEmpty(container);
-    return;
-  }
-
   const cardsMarkup = items
-    .map((item, index) => {
-      const title = item.title ? escapeHtml(item.title) : '';
-      const alt = title || `Provisioned item ${index + 1}`;
-
-      return `
-        <div class="coverflow-card" data-index="${index}" aria-hidden="true">
+    .map((item) => `
+        <div class="coverflow-card" aria-hidden="true">
           <div class="coverflow-card-inner">
             <div class="coverflow-card-image">
-              <img src="${escapeHtml(resolveProvisionedAssetUrl(item.image))}" alt="${alt}" loading="lazy" decoding="async">
+              <img src="${escapeHtml(resolveProvisionedAssetUrl(item.image))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
             </div>
           </div>
         </div>
-      `;
-    })
+      `)
     .join('');
-
-  const showControls = items.length > 1;
 
   container.innerHTML = `
     <div class="coverflow" data-coverflow tabindex="0" aria-roledescription="carousel" aria-label="Provisioned wishlist">
-      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-prev" aria-label="Previous" ${showControls ? '' : 'hidden'}>previous</button>
-      <div class="coverflow-viewport" data-carousel-viewport tabindex="0" aria-label="Open Provisioned wishlist">
+      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-prev" aria-label="Previous">previous</button>
+      <div class="coverflow-viewport" data-carousel-viewport tabindex="0" aria-label="Open the card in front">
         <div class="coverflow-stage">
           <div class="coverflow-ring" data-carousel-ring>
             ${cardsMarkup}
           </div>
         </div>
       </div>
-      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-next" aria-label="Next" ${showControls ? '' : 'hidden'}>next</button>
+      <button type="button" class="carousel-btn coverflow-btn coverflow-btn-next" aria-label="Next">next</button>
     </div>
   `;
 
@@ -199,40 +68,19 @@ function renderProvisionedCarousel(container, items) {
 }
 
 function renderProvisionedGridItem(item) {
-  const title = item.title ? `<span class="provisioned-item-title">${escapeHtml(item.title)}</span>` : '';
-  const alt = item.title || 'Provisioned item';
-
-  const imageMarkup = `
-    <button type="button" class="provisioned-grid-image-btn" data-provisioned-id="${escapeHtml(item.id)}" aria-label="View details for ${escapeHtml(alt)}">
-      <div class="provisioned-grid-image">
-        <img src="${escapeHtml(resolveProvisionedAssetUrl(item.image))}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async">
-      </div>
-    </button>
-  `;
-
-  if (item.link) {
-    return `
-      <a href="${escapeHtml(item.link)}" class="provisioned-grid-item provisioned-grid-item-link" target="_blank" rel="noopener noreferrer">
-        ${imageMarkup}
-        ${title}
-      </a>
-    `;
-  }
-
   return `
     <article class="provisioned-grid-item">
-      ${imageMarkup}
-      ${title}
+      <button type="button" class="provisioned-grid-image-btn" data-provisioned-id="${escapeHtml(item.id)}" aria-label="View details for ${escapeHtml(item.title)}">
+        <div class="provisioned-grid-image">
+          <img src="${escapeHtml(resolveProvisionedAssetUrl(item.image))}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
+        </div>
+      </button>
+      <span class="provisioned-item-title">${escapeHtml(item.title)}</span>
     </article>
   `;
 }
 
 function renderProvisionedGrid(container, items) {
-  if (items.length === 0) {
-    renderProvisionedEmpty(container);
-    return;
-  }
-
   const gridMarkup = items.map((item) => renderProvisionedGridItem(item)).join('');
 
   container.innerHTML = `
@@ -320,12 +168,8 @@ function openProvisionedFlashcard(item) {
   const titleEl = backdrop.querySelector('.provisioned-flashcard-title');
   const bodyEl = backdrop.querySelector('.provisioned-flashcard-body');
 
-  if (!dialog || !titleEl || !bodyEl) {
-    return;
-  }
-
-  titleEl.textContent = item.title || 'Provisioned item';
-  bodyEl.textContent = item.info || 'No details available yet.';
+  titleEl.textContent = item.title;
+  bodyEl.textContent = item.info;
 
   backdrop.classList.remove('is-closing');
   backdrop.hidden = false;
@@ -344,14 +188,11 @@ function initProvisionedFlashcards(container, items) {
 
   container.querySelectorAll('[data-provisioned-id]').forEach((button) => {
     button.addEventListener('click', () => {
-      const item = itemsById.get(button.getAttribute('data-provisioned-id'));
-      if (item) {
-        openProvisionedFlashcard(item);
-      }
+      openProvisionedFlashcard(itemsById.get(button.dataset.provisionedId));
     });
   });
 
-  closeBtn?.addEventListener('click', closeProvisionedFlashcard);
+  closeBtn.addEventListener('click', closeProvisionedFlashcard);
 
   backdrop.addEventListener('click', (event) => {
     if (event.target === backdrop) {
@@ -359,14 +200,11 @@ function initProvisionedFlashcards(container, items) {
     }
   });
 
-  if (!backdrop.dataset.bound) {
-    backdrop.dataset.bound = 'true';
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        closeProvisionedFlashcard();
-      }
-    });
-  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      closeProvisionedFlashcard();
+    }
+  });
 }
 
 function getCarouselLayout(root, count) {
@@ -442,13 +280,9 @@ function initCarousel3D(root, items) {
   const viewport = root.querySelector('[data-carousel-viewport]');
   const prevBtn = root.querySelector('.coverflow-btn-prev');
   const nextBtn = root.querySelector('.coverflow-btn-next');
-  const cards = Array.from(ring?.querySelectorAll('.coverflow-card') ?? []);
+  const cards = Array.from(ring.querySelectorAll('.coverflow-card'));
   const count = cards.length;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (!ring || !viewport || count === 0) {
-    return;
-  }
 
   let rotation = 0;
   let spinDirection = 0;
@@ -517,8 +351,8 @@ function initCarousel3D(root, items) {
     if (spinDirection === 0) {
       animationId = null;
       lastTimestamp = null;
-      prevBtn?.classList.remove('is-spinning');
-      nextBtn?.classList.remove('is-spinning');
+      prevBtn.classList.remove('is-spinning');
+      nextBtn.classList.remove('is-spinning');
       return;
     }
 
@@ -533,13 +367,13 @@ function initCarousel3D(root, items) {
   };
 
   const startSpin = (direction, button) => {
-    if (prefersReducedMotion || count <= 1) {
+    if (prefersReducedMotion) {
       return;
     }
 
     spinDirection = direction;
-    prevBtn?.classList.toggle('is-spinning', button === prevBtn);
-    nextBtn?.classList.toggle('is-spinning', button === nextBtn);
+    prevBtn.classList.toggle('is-spinning', button === prevBtn);
+    nextBtn.classList.toggle('is-spinning', button === nextBtn);
 
     if (animationId === null) {
       lastTimestamp = null;
@@ -551,15 +385,9 @@ function initCarousel3D(root, items) {
     spinDirection = 0;
   };
 
-  const openProvisionedPage = () => {
-    window.location.href = PROVISIONED_PAGE_URL;
-  };
+  const openFrontCard = () => openProvisionedFlashcard(items[Number(root.dataset.activeIndex)]);
 
   const bindSpinControl = (button, direction) => {
-    if (!button) {
-      return;
-    }
-
     button.addEventListener('pointerdown', (event) => {
       event.stopPropagation();
     });
@@ -648,7 +476,7 @@ function initCarousel3D(root, items) {
 
     if (shouldNavigate) {
       isTouchCarousel = false;
-      openProvisionedPage();
+      openFrontCard();
       return;
     }
 
@@ -675,7 +503,7 @@ function initCarousel3D(root, items) {
   const onKeyDown = (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      openProvisionedPage();
+      openFrontCard();
     }
   };
 
@@ -694,55 +522,19 @@ function initCarousel3D(root, items) {
 
   window.addEventListener('resize', handleResize);
 
-  const resizeObserver = typeof ResizeObserver !== 'undefined'
-    ? new ResizeObserver(handleResize)
-    : null;
-  resizeObserver?.observe(viewport);
+  new ResizeObserver(handleResize).observe(viewport);
 
-  root._carouselCleanup = () => {
-    stopSpin();
-    cancelInertia();
-    if (animationId !== null) {
-      cancelAnimationFrame(animationId);
-    }
-    window.removeEventListener('resize', handleResize);
-    resizeObserver?.disconnect();
-    viewport.removeEventListener('pointerdown', onPointerDown);
-    viewport.removeEventListener('pointermove', onPointerMove);
-    viewport.removeEventListener('pointerup', onPointerUp);
-    viewport.removeEventListener('pointercancel', onPointerCancel);
-    viewport.removeEventListener('keydown', onKeyDown);
-  };
 }
 
 async function initProvisionedSection() {
   const carouselRoot = document.querySelector('[data-provisioned-coverflow]');
-  const gridRoot = document.querySelector('[data-provisioned-grid]');
-  const listRoot = carouselRoot || gridRoot;
-  const descriptionRoot = document.querySelector('[data-provisioned-description]');
-
-  if (!listRoot) {
-    return;
-  }
 
   try {
-    const data = await fetchProvisionedItems();
-    const categories = normalizeProvisionedCategories(data);
-    const items = sortItemsByCategory(normalizeProvisionedItems(data, categories), categories);
-
-    if (descriptionRoot && typeof data?.description === 'string' && data.description.trim()) {
-      descriptionRoot.textContent = data.description.trim();
-    }
-
-    if (carouselRoot) {
-      renderProvisionedCarousel(carouselRoot, items);
-    }
-
-    if (gridRoot) {
-      renderProvisionedGrid(gridRoot, items);
-    }
+    const items = sortItemsByCategory(await fetchProvisionedItems());
+    renderProvisionedCarousel(carouselRoot, items);
+    renderProvisionedGrid(document.querySelector('[data-provisioned-grid]'), items);
   } catch {
-    listRoot.innerHTML = '<p class="provisioned-empty">Could not load provisioned items.</p>';
+    carouselRoot.innerHTML = '<p class="provisioned-empty">Could not load provisioned items.</p>';
   }
 }
 
