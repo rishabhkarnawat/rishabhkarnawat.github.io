@@ -153,15 +153,15 @@ export function mount(el, list, { opened, enter } = {}) {
   // how large a machine is when opened, and how high it sits. In the ring it leaves room for the caption under it.
   function fit(c) {
     const pose = poseOf(c.machine), big = TALL / Math.max(pose.high, pose.wide / camera.aspect), lift = (pose.lift || 0) * big;
-    if (!ring) return { big, lift };
+    if (!ring) return { big, lift, side: 0 };
     const b = c.room[tall ? 1 : 0], low = -Math.min(b.min.y, c.machine.floor[2]) * 0.91, top = b.max.y * 0.91, free = TALL * (1 - 84 / box.height);
-    const k = Math.min(big, free / (low + top));
-    return { big: k, lift: Math.max(lift, TALL / 2 - free + low * k) };
+    const k = Math.min(big, free / (low + top), tall ? (TALL * camera.aspect * 0.9) / (b.max.x - b.min.x) / 0.91 : big);
+    return { big: k, lift: Math.max(lift, TALL / 2 - free + low * k), side: tall ? -(b.min.x + b.max.x) * 0.455 * k : 0 }; // on a phone, in the middle
   }
   // the opened machine on the page, in pixels from the middle of the box
   function place(c) {
-    const px = box.height / TALL, k = c.fit.big * 0.91 * px, b = c.room[tall ? 1 : 0], y = c.fit.lift * px;
-    return { left: b.min.x * k, right: b.max.x * k, top: -y - b.max.y * k, bottom: -y - (isWhite() ? Math.min(b.min.y, c.machine.floor[2]) : b.min.y) * k }; // on white, under the shadow
+    const px = box.height / TALL, k = c.fit.big * 0.91 * px, b = c.room[tall ? 1 : 0], x = c.fit.side * px, y = c.fit.lift * px;
+    return { left: x + b.min.x * k, right: x + b.max.x * k, top: -y - b.max.y * k, bottom: -y - (isWhite() ? Math.min(b.min.y, c.machine.floor[2]) : b.min.y) * k }; // on white, under the shadow
   }
   function foot() {
     if (!ring || chosen < 0) return;
@@ -181,7 +181,7 @@ export function mount(el, list, { opened, enter } = {}) {
     const snug = tall ? 1 : stacked ? Math.min(1.5, wide / 17) : clamp((box.height - 200) / 560, 0.6, 1);
     // on a phone the ring is seen from closer, large in front and small at the back, and stays above the menu
     const shift = (below / box.height) * TALL, high = TALL - shift, size = Math.min(wide * 0.205, high * 0.245);
-    const R = tall ? wide * 0.405 : stacked ? 5 * snug : Math.min(wide * 0.272, 5) * mix(0.6, 1, snug), V = tall ? (high * 0.9 - size) / 2 : 1.36 * snug;
+    const R = tall ? wide * 0.405 : stacked ? 5 * snug : Math.min(wide * 0.272, 5) * mix(0.6, 1, snug), V = tall ? Math.min((high * 0.9 - size) / 2, high * 0.31) : 1.36 * snug;
 
     const pick = ring && picked ? crew.findIndex((c) => c.name === picked) : -1;
     if (ring) {
@@ -222,7 +222,7 @@ export function mount(el, list, { opened, enter } = {}) {
       c.span = (tall ? (size / 1.68) * deep : snug * mix(0.82, 1.12, (ahead + 1) / 2)) * c.lift.x;
       const little = c.small * c.span;
       // nearer machines swing wider than the far ones, so neighbours do not touch
-      c.root.position.set(Math.sin(a) * R * (tall ? deep : 1 + 0.27 * ahead) * spread * (1 - f), mix((tall ? size / 4 + shift / 2 : stacked ? 0 : mix(1.15, 0.74, snug)) - ahead * V * spread, c.fit.lift, f), ahead * 3.2 * (1 - f));
+      c.root.position.set(Math.sin(a) * R * (tall ? deep : 1 + 0.27 * ahead) * spread * (1 - f) + c.fit.side * f, mix((tall ? size / 4 + shift / 2 : stacked ? 0 : mix(1.15, 0.74, snug)) - ahead * V * spread, c.fit.lift, f), ahead * 3.2 * (1 - f));
       c.root.scale.setScalar(Math.exp(mix(Math.log(little), Math.log(big), f)));
 
       if (!drag || !mine) c.pitch.to *= Math.exp(-dt * 0.9);

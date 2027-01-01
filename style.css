@@ -2899,9 +2899,14 @@ body.page-section {
   color: var(--text-main);
 }
 
-/* The intro is a clean block: both sides line up */
-.page-explore .corner-tl p {
+/* The words on the home page are clean blocks: both sides line up */
+.page-explore .corner-tl p,
+.page-explore .corner-br p {
   text-align: justify;
+}
+
+.page-explore .corner-br p a {
+  white-space: normal;
 }
 
 .corner p + p {
@@ -3108,8 +3113,9 @@ body.page-section {
 
 @media (min-width: 1001px) {
   .page-section .corner-br { text-align: right; }
-  /* at this width the words fill every line, so the last one can reach the edge too */
+  /* at these widths the words fill the lines evenly; in the intro the last line can reach the edge too */
   .page-explore .corner-tl p { width: 332px; text-align-last: justify; }
+  .page-explore .corner-br { width: 380px; }
 }
 
 /* Lists */
@@ -3651,7 +3657,10 @@ body.page-secondary {
     margin: 8px -11px 0;
   }
 
-  .page-explore .corner-br { margin-top: 34px; }
+  .page-explore .corner-br {
+    margin-top: 34px;
+    font-size: min(calc((100vw - 2 * var(--pad)) * 0.04215), 17px);
+  }
 
   .page-section .corners {
     grid-template-columns: 1fr;
