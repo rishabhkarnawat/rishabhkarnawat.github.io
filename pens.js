@@ -378,6 +378,35 @@
       ['blue', 'M50 161 L50 170 M170 161 L170 170'],
     ]],
 
+    /* IUB Simulator */
+    bike: [224, 138, 'red', [
+      ['ink', ring(50, 90, 37)], ['ink', ring(174, 90, 37)], ['ink', ring(50, 90, 5)], ['ink', ring(174, 90, 5)],
+      ['ink', 'M50 54 L50 126 M14 90 L86 90 M25 65 L75 115 M25 115 L75 65 M174 54 L174 126 M138 90 L210 90 M149 65 L199 115 M149 115 L199 65'],
+      ['red', 'M104 90 L86 38'], ['red', 'M88 47 L148 42'], ['red', 'M152 56 L104 90'], ['red', 'M104 90 L50 90 L87 46'], ['red', 'M146 30 L153 56 L174 90'],
+      ['red', 'M105 91 L88 40 M89 49 L149 44 M153 58 L106 92'],
+      ['ink', 'M70 36 C80 31 94 32 102 37 L78 40 L70 36'], ['ink', 'M146 31 C154 23 172 25 172 37 C172 46 163 48 158 44'],
+      ['blue', ring(104, 90, 9)], ['ink', 'M104 90 L112 106 M106 107 L119 105'],
+      ['orange', 'M4 131 C70 128 150 134 220 130'],
+    ]],
+    jetpack: [190, 200, 'orange', turned([
+      ['orange', 'M-38 32 C-46 52 -35 60 -30 82 C-25 60 -14 52 -22 32 Z', 80, 7], ['orange', 'M38 32 C46 52 35 60 30 82 C25 60 14 52 22 32 Z', 80, 7],
+      ['red', 'M-38 32 C-46 52 -35 60 -30 84 C-25 60 -14 52 -22 32 M38 32 C46 52 35 60 30 84 C25 60 14 52 22 32'],
+      ['blue', 'M-15 26 L-13 74 L-3 74 L0 38 L4 74 L14 74 L15 26 Z', 35, 7], ['red', 'M-18 -28 L18 -28 L16 26 L-16 26 Z', -35, 7],
+      ['ink', 'M-16 26 L-13 66 L-17 78 L-2 78 L0 40 L3 78 L18 78 L13 66 L16 26'], ['ink', 'M-18 -29 L18 -29 L16 27 L-16 27 L-19 -30'],
+      ['ink', 'M-39 -22 C-39 -34 -21 -34 -21 -22 L-22 23 L-38 23 L-39 -24'], ['ink', 'M39 -22 C39 -34 21 -34 21 -22 L22 23 L38 23 L39 -24'],
+      ['ink', 'M-36 23 L-40 32 L-20 32 L-24 23 M36 23 L40 32 L20 32 L24 23 M-38 -8 L-22 -8 M22 -8 L38 -8'],
+      ['ink', ring(0, -48, 16)], ['ink', 'M-16 -50 C-16 -70 16 -70 16 -50 C8 -58 -8 -58 -16 -50'], ['ink', 'M-5 -33 L-5 -29 M5 -33 L5 -29'],
+      ['ink', 'M-20 -28 C-38 -44 -56 -28 -50 -2 M20 -28 C38 -44 56 -28 50 -2'], ['ink', ring(-49, 3, 5)], ['ink', ring(49, 3, 5)],
+      ['ink', 'M-66 -40 L-66 -18 M-60 -58 L-60 -46 M66 -40 L66 -18 M60 -58 L60 -46'],
+    ], 98, 92, 17)],
+    goal: [200, 184, 'yellow', [
+      ['yellow', 'M102 176 L102 122'], ['yellow', 'M44 122 L160 122'], ['yellow', 'M44 123 L43 14'], ['yellow', 'M160 123 L161 14'], ['yellow', 'M104 176 L104 122 M44 125 L160 125 M46 122 L46 16 M158 122 L158 16'],
+      ['orange', 'M72 84 C78 54 108 40 138 48 C132 78 102 94 72 84 Z', -35, 7], ['ink', 'M71 85 C77 54 108 39 139 47 C133 78 102 95 71 85'],
+      ['ink', 'M94 73 L116 59 M97 65 L102 73 M104 61 L109 69 M111 56 L116 65'], ['ink', 'M80 62 C88 66 90 76 88 86 M122 46 C122 56 126 64 132 68'],
+      ['ink', 'M58 104 L50 112 M70 108 L64 118 M52 92 L42 98'],
+      ['green', 'M14 178 L20 168 L24 178 L30 166 L36 178 L44 168 L48 178 M150 178 L156 167 L162 178 L168 166 L174 178 L180 168 L186 178'], ['green', 'M8 180 C60 177 140 183 194 179'],
+    ]],
+
     /* Games */
     type: [64, 52, 'blue', [['orange', 'M10 10 L54 10 L54 40 L10 40 Z', -35, 7], ['blue', 'M14 6 L50 6 C56 6 58 9 58 14 L58 38 C58 44 56 46 50 46 L14 46 C8 46 6 44 6 38 L6 14 C6 8 8 6 15 6'], ['blue', 'M18 35 L26 16 L34 35 M21 29 L31 29'], ['blue', 'M50 24 L50 35 M50 29 C50 21 39 22 39 29 C39 37 50 37 50 29']]],
     run: [64, 52, 'red', [['blue', 'M2 45 C20 43 40 47 62 44'], ['red', ring(20, 18, 7), -35, 6], ['red', ring(20, 18, 8)], ['blue', 'M38 44 L38 26 C39 22 46 22 47 26 L47 44'], ['red', 'M4 32 C6 28 8 25 11 23']]],
@@ -406,6 +435,7 @@
   // marks:  words that are circled, or run over with a highlighter: [words, 'circle' or 'marker', pen]
   // beside: a drawing in the margin, level with some words or an element: [where, drawing, side, pen for the brace]
   //         The first one on an essay also shows on a phone, under the title.
+  // frames: small pictures that get a frame drawn round them.
   // tour:   the pen goes down a list, circles each row and draws what it is about.
 
   const PAGES = {
@@ -426,7 +456,7 @@
     startups: { below: 'rocket' },
     business: { below: 'factory' },
 
-    iub: { marks: [['Play', 'circle', 'red'], ['whole Indiana University Bloomington campus', 'marker', 'marker'], ['four missions', 'circle', 'blue']], beside: [['.project-page-header', 'gates', 'right']] },
+    iub: { frames: '.detail img', marks: [['Play', 'circle', 'red'], ['whole Indiana University Bloomington campus', 'marker', 'marker'], ['four missions', 'circle', 'blue']] },
     trailmark: { marks: [['all 63 US National Parks', 'marker', 'marker'], ['passport metaphor', 'circle', 'red']], beside: [['.project-page-header', 'mountains', 'right']] },
     whoop: { marks: [['you just ask Claude in plain language', 'marker', 'marker'], ['four tools', 'circle', 'red']], beside: [['.project-page-header', 'band', 'right']] },
     roevela: { marks: [['almost nobody sees it', 'marker', 'marker'], ['eight trips', 'circle', 'blue']], beside: [['.project-page-header', 'suitcase', 'right']] },
@@ -449,6 +479,7 @@
     },
   };
 
+  const PENS = ['blue', 'red', 'green', 'orange', 'ink'];
   let page; let container; let under; let over;
 
   // The rectangles of some words, or of an element's text, inside the container
@@ -486,6 +517,12 @@
     const k = side === 'left' ? -1 : 1; const x = (side === 'left' ? r.x : r.x + r.w) + k * 14; const end = r.y + r.h; const mid = r.y + r.h / 2;
     return [ink(pen, 2.2, sample(`M${x} ${r.y} C${x + k * 9} ${r.y} ${x + k * 2} ${mid - 5} ${x + k * 13} ${mid} C${x + k * 2} ${mid + 5} ${x + k * 9} ${end} ${x} ${end}`), r.h)];
   };
+
+  // A frame drawn round a small picture, and a line down the middle of one that is half and half
+  const frame = (r, pen, seed, split) => [
+    ink(pen, 2.6, sample(`M${r.x - 9} ${r.y - 5} L${r.x + r.w + 5} ${r.y - 6} L${r.x + r.w + 4} ${r.y + r.h + 5} L${r.x - 5} ${r.y + r.h + 4} L${r.x - 4} ${r.y - 10}`), seed, { wobble: 1.4 }),
+    ...(split ? [ink('red', 2.4, sample(`M${r.x + r.w / 2} ${r.y - 12} L${r.x + r.w / 2} ${r.y + r.h + 12}`), seed + 5)] : []),
+  ];
 
   // Everything that has to be put in place again when the page changes size
   const placed = [];
@@ -547,6 +584,17 @@
     onSight(block, () => setTimeout(() => { drawn = true; put(false); if (!holder.hidden) sketch(holder, name, { pace: 1.15 }); }, still ? 0 : 500 + i * 450));
   };
 
+  const addFrame = (img, i) => {
+    const g = over.appendChild(node('g')); let drawn = false;
+    const put = (options) => {
+      const o = container.getBoundingClientRect(); const r = img.getBoundingClientRect();
+      g.replaceChildren();
+      return draw(g, frame({ x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height }, PENS[i % PENS.length], i + 20, 'split' in img.dataset), options);
+    };
+    placed.push(() => { if (drawn) put({ now: true }); });
+    onSight(img, () => setTimeout(() => { drawn = true; put({ pace: 1.3 }); }, still ? 0 : 400 + i * 250));
+  };
+
   const addTour = ([listAt, rowAt, names]) => {
     const list = container.querySelector(listAt); const rows = [...container.querySelectorAll(rowAt)];
     if (!rows.length) return;
@@ -589,19 +637,18 @@
   };
 
   // Point at a card and its name is circled
-  const PENS = ['blue', 'red', 'green', 'orange', 'ink'];
   const addHover = () => {
     let on = null; let g = null; let count = 0;
     const off = () => { if (g) { const old = g; old.classList.add('is-going'); setTimeout(() => old.remove(), 300); } g = null; on = null; };
     container.addEventListener('pointerover', (event) => {
       if (event.pointerType === 'touch') return;
-      const card = event.target.closest('.project-card, .tweet-card, .provisioned-grid-item');
+      const card = event.target.closest('.project-card, .tweet-card, .provisioned-grid-item, .detail');
       if (card === on) return;
       off();
       if (!card) return;
       on = card; count += 1;
       g = over.appendChild(node('g'));
-      draw(g, circle(around(rects(rangeOf(card.querySelector('.project-card-title, .tweet-card-title, .provisioned-item-title')))), PENS[count % PENS.length], count), { pace: 1.4 });
+      draw(g, circle(around(rects(rangeOf(card.querySelector('.project-card-title, .tweet-card-title, .provisioned-item-title, .detail > span')))), PENS[count % PENS.length], count), { pace: 1.4 });
     });
     container.addEventListener('pointerleave', off);
   };
@@ -613,6 +660,12 @@
     if (page.strip) { const strip = document.createElement('div'); strip.className = 'strip'; container.querySelector(page.strip).after(strip); }
     (page.marks || []).forEach(addMark);
     (page.beside || []).forEach(addBeside);
+    if (page.frames) container.querySelectorAll(page.frames).forEach(addFrame);
+    container.querySelectorAll('[data-sketch]').forEach((el, i) => {
+      const [w, h] = DRAWINGS[el.dataset.sketch];
+      el.style.aspectRatio = `${w} / ${h}`;
+      onSight(el, () => setTimeout(() => sketch(el, el.dataset.sketch, { pace: 1.15 }), still ? 0 : 700 + i * 400));
+    });
     if (page.below) {
       const holder = container.appendChild(document.createElement('div'));
       holder.className = 'sketch sketch--below'; holder.style.cssText = `width:${DRAWINGS[page.below][0]}px;height:${DRAWINGS[page.below][1]}px`;

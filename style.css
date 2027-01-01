@@ -4179,3 +4179,104 @@ html.dark {
     position: relative;
   }
 }
+
+/* IUB Simulator: the video with its sound button, and the small pictures on both sides */
+.project-video-wrap {
+  position: relative;
+}
+
+.project-video-wrap video {
+  height: auto;
+}
+
+.sound-button {
+  position: absolute;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px 7px 9px;
+  border: 0;
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.sound-button[aria-pressed="true"] .sound-off,
+.sound-button[aria-pressed="false"] .sound-on {
+  display: none;
+}
+
+.project-page {
+  position: relative;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px 20px;
+  align-items: center;
+  margin: 44px 5px 24px;
+}
+
+.details-side {
+  display: contents;
+}
+
+.detail {
+  align-self: start;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-main);
+}
+
+.detail img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 11px;
+}
+
+.details [data-sketch] {
+  order: 1; /* under the pictures, until there is room at the sides */
+}
+
+@media (min-width: 1000px) {
+  .details {
+    display: contents;
+  }
+
+  .details-side {
+    --side: min(372px, calc(50vw - 360px));
+    position: absolute;
+    top: 6px;
+    display: grid;
+    gap: 34px;
+    align-items: center;
+    width: var(--side);
+  }
+
+  .details-side--left { right: calc(100% + 32px); }
+  .details-side--right { left: calc(100% + 32px); }
+
+  .details [data-sketch] {
+    display: none;
+  }
+}
+
+@media (min-width: 1240px) {
+  .details-side {
+    grid-template-columns: 1fr 1fr;
+    gap: 34px 28px;
+  }
+
+  .details [data-sketch] {
+    display: block;
+    order: 0;
+  }
+}
+

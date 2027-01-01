@@ -38,6 +38,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  document.querySelectorAll('.sound-button').forEach((btn) => {
+    const video = btn.parentElement.querySelector('video');
+    btn.addEventListener('click', () => {
+      video.muted = !video.muted;
+      btn.setAttribute('aria-pressed', String(!video.muted));
+      video.play();
+    });
+  });
+
   document.querySelectorAll('[data-carousel]').forEach((carousel) => {
     const track = carousel.querySelector('.projects-carousel-track');
     const prevBtn = carousel.querySelector('.carousel-btn-prev');
