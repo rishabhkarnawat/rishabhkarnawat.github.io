@@ -435,7 +435,7 @@
   // marks:  words that are circled, or run over with a highlighter: [words, 'circle' or 'marker', pen]
   // beside: a drawing in the margin, level with some words or an element: [where, drawing, side, pen for the brace]
   //         The first one on an essay also shows on a phone, under the title.
-  // frames: small pictures that get a frame drawn round them.
+  // frames: small pictures that get a frame drawn round them. phoneFrames: the same, on a phone only.
   // tour:   the pen goes down a list, circles each row and draws what it is about.
 
   const PAGES = {
@@ -448,7 +448,7 @@
     writings: { tour: ['.item-list', '.item', ['tangle', 'bulb', 'lens', 'jersey']] },
     portfolio: { tour: ['.item-list', '.item', ['rickshaw', 'torch', 'rocket', 'factory']] },
     x: { marks: [['people behind big ideas', 'marker', 'marker']], beside: [['.page-header', 'megaphone', 'right']] },
-    projects: { beside: [['.page-header', 'crane', 'right']] },
+    projects: { phoneFrames: '.project-card-image', beside: [['.page-header', 'crane', 'right']] },
     provisioned: { marks: [['someday hope to own', 'marker', 'marker']], beside: [['.page-header', 'car', 'right']] },
 
     india: { marks: [['power, infra, pharma, and finance', 'marker', 'marker'], ['+21.01%', 'circle', 'green']], beside: [['.page-header', 'rickshaw', 'right']] },
@@ -660,7 +660,8 @@
     if (page.strip) { const strip = document.createElement('div'); strip.className = 'strip'; container.querySelector(page.strip).after(strip); }
     (page.marks || []).forEach(addMark);
     (page.beside || []).forEach(addBeside);
-    if (page.frames) container.querySelectorAll(page.frames).forEach(addFrame);
+    const frames = page.frames || (window.matchMedia('(max-width: 640px)').matches && page.phoneFrames);
+    if (frames) container.querySelectorAll(frames).forEach(addFrame);
     container.querySelectorAll('[data-sketch]').forEach((el, i) => {
       const [w, h] = DRAWINGS[el.dataset.sketch];
       el.style.aspectRatio = `${w} / ${h}`;
@@ -679,7 +680,9 @@
     }
     addHover();
     new ResizeObserver(() => placed.forEach((put) => put())).observe(container);
-    window.addEventListener('resize', () => placed.forEach((put) => put()));
+    // a phone changes the height of its window while you scroll, and nothing moves then
+    let width = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== width) { width = window.innerWidth; placed.forEach((put) => put()); } });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 

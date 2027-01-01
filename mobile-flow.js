@@ -1,8 +1,7 @@
-/* Phone-only carousels.
-   On small screens the tweet grid becomes a vertical coverflow and the
-   project strip becomes a horizontal one, in the same spirit as the
-   Provisioned carousel. Desktop layouts are left untouched: these are
-   separate copies shown only under 640px. */
+/* Phone-only carousel.
+   On small screens the tweet grid becomes a vertical coverflow, in the same
+   spirit as the Provisioned carousel. The desktop layout is left untouched:
+   this is a separate copy shown only under 640px. */
 (function () {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function wrapOffset(offset, count) {
@@ -158,60 +157,9 @@
     startAuto();
   }
 
-  /* Projects use the exact Provisioned carousel: same buttons, hold or
-     hover one to spin, drag with momentum. A tap opens the project
-     in front. */
-  function makeProjectCoverflow(source) {
-    if (typeof initCarousel3D !== 'function') return;
-    const items = Array.from(source.querySelectorAll('.project-card')).map((a) => ({
-      href: a.getAttribute('href'),
-      img: a.querySelector('img')?.getAttribute('src') || '',
-      title: a.querySelector('.project-card-title')?.textContent || '',
-      label: a.querySelector('.project-card-label')?.textContent || '',
-    }));
-    if (items.length < 2) return;
-    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const wrap = document.createElement('div');
-    wrap.className = 'mflow-projects';
-    wrap.innerHTML = `
-      <div class="coverflow coverflow--projects" data-coverflow tabindex="0" aria-roledescription="carousel" aria-label="Projects">
-        <button type="button" class="carousel-btn coverflow-btn coverflow-btn-prev" aria-label="Previous">previous</button>
-        <div class="coverflow-viewport" data-carousel-viewport tabindex="0" aria-label="Open the project in front">
-          <div class="coverflow-stage">
-            <div class="coverflow-ring" data-carousel-ring>
-              ${items.map((it, i) => `
-                <div class="coverflow-card" data-index="${i}" aria-hidden="true">
-                  <div class="coverflow-card-inner">
-                    <div class="coverflow-card-image"><img src="${esc(it.img)}" alt="${esc(it.title)}" draggable="false"></div>
-                    <span class="coverflow-card-title">${esc(it.title)}</span>
-                    <span class="coverflow-card-label">${esc(it.label)}</span>
-                  </div>
-                </div>`).join('')}
-            </div>
-          </div>
-        </div>
-        <button type="button" class="carousel-btn coverflow-btn coverflow-btn-next" aria-label="Next">next</button>
-      </div>`;
-    source.after(wrap);
-    initCarousel3D(wrap.querySelector('[data-coverflow]'), items, {
-      label: 'Projects',
-      spinSpeed: 120,
-      snap: true,
-      onTap: (i) => {
-        const href = items[i] && items[i].href;
-        if (href) window.open(href, '_blank', 'noopener');
-      },
-    });
-  }
-
   function init() {
     const tweets = document.querySelector('.tweet-grid');
     if (tweets) makeFlow({ source: tweets, cardSelector: '.tweet-card', axis: 'y', label: 'Tweets', className: 'mflow-tweets' });
-    const projects = document.querySelector('.projects-carousel, .projects-grid');
-    if (projects) {
-      makeProjectCoverflow(projects);
-      if (projects.nextElementSibling?.classList.contains('mflow-projects')) projects.classList.add('has-mflow');
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

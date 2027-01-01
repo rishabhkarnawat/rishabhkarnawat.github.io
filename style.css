@@ -2954,64 +2954,7 @@ body.game-open {
   }
 }
 
-/* Projects on phones: the Provisioned carousel with wider cards and a
-   caption under the card in front. */
-.mflow-projects {
-  display: none;
-}
-
-.coverflow--projects .coverflow-card-image {
-  aspect-ratio: 16 / 10;
-}
-
-.coverflow--projects .coverflow-card-title,
-.coverflow--projects .coverflow-card-label {
-  display: block;
-  text-align: center;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.coverflow--projects .coverflow-card-title {
-  margin-top: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-main);
-}
-
-.coverflow--projects .coverflow-card-label {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.coverflow--projects .coverflow-card.is-active .coverflow-card-title,
-.coverflow--projects .coverflow-card.is-active .coverflow-card-label {
-  opacity: 1;
-}
-
 @media (max-width: 640px) {
-  .mflow-projects {
-    display: block;
-  }
-
-  .coverflow--projects {
-    --coverflow-card-size: min(50vw, 200px);
-    --coverflow-slot-factor: 1.05;
-  }
-
-  .coverflow--projects .coverflow-card {
-    margin-top: calc((var(--coverflow-card-size) * 0.625 + 44px) / -2);
-  }
-
-  .coverflow--projects .coverflow-viewport,
-  .coverflow--projects[data-carousel-count] .coverflow-viewport {
-    height: calc(var(--coverflow-card-size) * 0.625 + 92px);
-  }
-
-  .coverflow--projects .coverflow-btn {
-    top: calc((var(--coverflow-card-size) * 0.625 + 92px) / 2 - 22px);
-  }
-
   /* Bring the Provisioned arrows back on small screens, inside the edges. */
   .coverflow-btn {
     display: flex;
@@ -3463,19 +3406,12 @@ body.page-home {
   }
 
   /* Carousels sit with the same breathing room as the lists */
-  .page-home .mflow,
-  .page-home .mflow-projects {
+  .page-home .mflow {
     margin-top: 6px;
   }
 
   .page-home .provisioned .coverflow {
     margin-top: 0;
-  }
-
-  .coverflow--projects .coverflow-card-label {
-    max-width: 82%;
-    margin: 0 auto;
-    line-height: 1.4;
   }
 }
 
@@ -3822,13 +3758,6 @@ body.page-explore {
   text-underline-offset: 3px;
 }
 
-/* Projects page: the grid turns into the 3D carousel on phones */
-@media (max-width: 640px) {
-  .projects-grid.has-mflow {
-    display: none;
-  }
-}
-
 .provisioned-all {
   margin: 56px 0 18px;
   font-size: 13px;
@@ -4153,11 +4082,6 @@ html.dark {
     hyphenate-limit-chars: 7 3 3;
   }
 
-  .coverflow--projects .coverflow-btn,
-  .coverflow--projects .coverflow-btn:hover {
-    bottom: -150px;
-  }
-
   .mflow--y .mflow-btn {
     top: auto;
     bottom: -36px;
@@ -4166,8 +4090,31 @@ html.dark {
   .mflow--y .mflow-btn-prev { right: calc(50% + 4px); }
   .mflow--y .mflow-btn-next { right: auto; left: calc(50% + 4px); }
 
-  .page-section:not(.page-provisioned) .sketch--below {
-    margin-top: 170px;
+  /* Projects: one under the other, each picture as wide as the text */
+  .projects-grid {
+    gap: 40px;
+    padding: 12px 6px 0;
+  }
+
+  .projects-grid .project-card {
+    max-width: none;
+  }
+
+  .projects-grid .project-card-image {
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .projects-grid .project-card-title {
+    margin-top: 18px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .projects-grid .project-card-label {
+    font-size: 15px;
   }
 
   .page-section main:has(.mflow-tweets) ~ .sketch--below {
