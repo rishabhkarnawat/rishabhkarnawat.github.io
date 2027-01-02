@@ -642,13 +642,13 @@
     const off = () => { if (g) { const old = g; old.classList.add('is-going'); setTimeout(() => old.remove(), 300); } g = null; on = null; };
     container.addEventListener('pointerover', (event) => {
       if (event.pointerType === 'touch') return;
-      const card = event.target.closest('.project-card, .tweet-card, .provisioned-grid-item, .detail');
+      const card = event.target.closest('.project-card, .tweet-card, .provisioned-grid-item');
       if (card === on) return;
       off();
       if (!card) return;
       on = card; count += 1;
       g = over.appendChild(node('g'));
-      draw(g, circle(around(rects(rangeOf(card.querySelector('.project-card-title, .tweet-card-title, .provisioned-item-title, .detail > span')))), PENS[count % PENS.length], count), { pace: 1.4 });
+      draw(g, circle(around(rects(rangeOf(card.querySelector('.project-card-title, .tweet-card-title, .provisioned-item-title')))), PENS[count % PENS.length], count), { pace: 1.4 });
     });
     container.addEventListener('pointerleave', off);
   };
