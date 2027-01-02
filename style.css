@@ -2609,14 +2609,14 @@ body.page-explore {
 /* play and quotes open over the page, and always glow blue */
 .wander .w6 .wander-word,
 .wander .w7 .wander-word {
-  color: #0A5CFF;
-  text-shadow: 0 0 4px rgb(0 140 255 / 0.7), 0 0 12px rgb(0 140 255 / 0.7), 0 0 24px rgb(0 140 255 / 0.5);
+  color: #4DB5FF;
+  text-shadow: 0 0 4px rgb(100 200 255 / 0.6), 0 0 12px rgb(100 200 255 / 0.6), 0 0 24px rgb(100 200 255 / 0.45);
 }
 
 html.dark .wander .w6 .wander-word,
 html.dark .wander .w7 .wander-word {
-  color: #8CC0FF;
-  text-shadow: 0 0 4px #2F8BFF, 0 0 12px #2F8BFF, 0 0 26px #2F8BFF;
+  color: #C4E6FF;
+  text-shadow: 0 0 4px #74C6FF, 0 0 12px #74C6FF, 0 0 26px #74C6FF;
 }
 
 .wander .wander-hint,
