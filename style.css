@@ -2606,6 +2606,12 @@ body.page-explore {
   min-width: 110px;
 }
 
+/* play and quotes open over the page, and are always blue */
+.wander .w6 .wander-word,
+.wander .w7 .wander-word {
+  color: var(--pen-blue);
+}
+
 .wander .wander-hint,
 .wander .w4 .wander-hint,
 .wander .w7 .wander-hint {
