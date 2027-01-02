@@ -1,33 +1,33 @@
 (function () {
   const QUOTES = [
-    { text: "All I ask for is an unfair advantage.", author: "Hank Greenberg" },
-    { text: "Traveler, there is no path. The path is made by walking.", author: "Antonio Machado" },
-    { text: "I look for a place where I'm wise and they're stupid.", author: "Charlie Munger" },
-    { text: "It is not the mountain we conquer, but ourselves.", author: "Edmund Hillary" },
-    { text: "Do the difficult things while they are easy and do the great things while they are small.", author: "Lao Tzu" },
-    { text: "The obstacle is the way.", author: "Marcus Aurelius" },
-    { text: "We suffer more often in imagination than in reality.", author: "Seneca" },
-    { text: "Whether you think you can or you think you can't, you're right.", author: "Henry Ford" },
-    { text: "The cave you fear to enter holds the treasure you seek.", author: "Joseph Campbell" },
-    { text: "Success is stumbling from failure to failure with no loss of enthusiasm.", author: "Winston Churchill" },
-    { text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky" },
-    { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
-    { text: "Not all those who wander are lost.", author: "J.R.R. Tolkien" },
-    { text: "What stands in the way becomes the way.", author: "Marcus Aurelius" },
-    { text: "Failure is irrelevant until it's catastrophic.", author: "Elon Musk" },
-    { text: "The last easy day was yesterday.", author: "US Navy SEALs" },
-    { text: "Never out of the fight.", author: "Indian Armed Forces" },
-    { text: "The point of getting rich is so you don't have to need other people, so you don't have to get along with others.", author: "Charlie Munger" },
-    { text: "The young man knows the rules, the old man knows the exceptions.", author: "Charlie Munger" },
-    { text: "To live freely, cry incessantly, and love truly - that's the only way to live life.", author: "Rishabh Karnawat" },
-    { text: "The curse of discipline is that every day looks the same. The curse of indiscipline is that every year does.", author: "Hemant Mohapatra" },
-    { text: "Inaction holds more people back than incompetence ever could.", author: "Rishabh Karnawat" },
-    { text: "Someone once asked me, 'Is it the journey or the destination?' It is the company.", author: "Rishabh Karnawat" },
-    { text: "We cannot add days to our life, but we can surely add life to our days.", author: "Rishabh Karnawat" },
-    { text: "For each no you get, you get another opportunity for yes.", author: "Rishabh Karnawat" },
-    { text: "There are decades where nothing happens, and there are weeks where decades happen.", author: "Vladimir Lenin" },
-    { text: "The days are long but the decades are short.", author: "Sam Altman" },
-    { text: "A habit missed once is an exception. A habit missed twice is the start of a new habit.", author: "James Clear" },
+    { text: "All I ask for is an unfair advantage.", author: "Hank Greenberg", sketch: "sleeve" },
+    { text: "Traveler, there is no path. The path is made by walking.", author: "Antonio Machado", sketch: "boot" },
+    { text: "I look for a place where I'm wise and they're stupid.", author: "Charlie Munger", sketch: "owl" },
+    { text: "It is not the mountain we conquer, but ourselves.", author: "Edmund Hillary", sketch: "summit" },
+    { text: "Do the difficult things while they are easy and do the great things while they are small.", author: "Lao Tzu", sketch: "oak" },
+    { text: "The obstacle is the way.", author: "Marcus Aurelius", sketch: "wall" },
+    { text: "We suffer more often in imagination than in reality.", author: "Seneca", sketch: "shadow" },
+    { text: "Whether you think you can or you think you can't, you're right.", author: "Henry Ford", sketch: "modelt" },
+    { text: "The cave you fear to enter holds the treasure you seek.", author: "Joseph Campbell", sketch: "cave" },
+    { text: "Success is stumbling from failure to failure with no loss of enthusiasm.", author: "Winston Churchill", sketch: "stumble" },
+    { text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky", sketch: "hockey" },
+    { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln", sketch: "dumbbell" },
+    { text: "Not all those who wander are lost.", author: "J.R.R. Tolkien", sketch: "compass" },
+    { text: "What stands in the way becomes the way.", author: "Marcus Aurelius", sketch: "log" },
+    { text: "Failure is irrelevant until it's catastrophic.", author: "Elon Musk", sketch: "blast" },
+    { text: "The last easy day was yesterday.", author: "US Navy SEALs", sketch: "frogman" },
+    { text: "Never out of the fight.", author: "Indian Armed Forces", sketch: "jet" },
+    { text: "The point of getting rich is so you don't have to need other people, so you don't have to get along with others.", author: "Charlie Munger", sketch: "island" },
+    { text: "The young man knows the rules, the old man knows the exceptions.", author: "Charlie Munger", sketch: "rulebook" },
+    { text: "To live freely, cry incessantly, and love truly - that's the only way to live life.", author: "Rishabh Karnawat", sketch: "motorbike" },
+    { text: "The curse of discipline is that every day looks the same. The curse of indiscipline is that every year does.", author: "Hemant Mohapatra", sketch: "calendar" },
+    { text: "Inaction holds more people back than incompetence ever could.", author: "Rishabh Karnawat", sketch: "chain" },
+    { text: "Someone once asked me, 'Is it the journey or the destination?' It is the company.", author: "Rishabh Karnawat", sketch: "campfire" },
+    { text: "We cannot add days to our life, but we can surely add life to our days.", author: "Rishabh Karnawat", sketch: "surfer" },
+    { text: "For each no you get, you get another opportunity for yes.", author: "Rishabh Karnawat", sketch: "doors" },
+    { text: "There are decades where nothing happens, and there are weeks where decades happen.", author: "Vladimir Lenin", sketch: "quake" },
+    { text: "The days are long but the decades are short.", author: "Sam Altman", sketch: "hourglass" },
+    { text: "A habit missed once is an exception. A habit missed twice is the start of a new habit.", author: "James Clear", sketch: "dominoes" },
   ];
   window.SITE_QUOTES = QUOTES;
 
@@ -42,6 +42,7 @@
 
   let modal = null;
   let stageEl = null;
+  let sketchEl = null;
   let textEl = null;
   let authorEl = null;
   let listEl = null;
@@ -74,6 +75,7 @@
     authorEl.textContent = quote.author ? '\u2014 ' + quote.author : '';
     authorEl.classList.remove('is-visible');
     stageEl.classList.add('is-typing');
+    window.Pens.draw(sketchEl, quote.sketch, 2.4);
 
     if (prefersReducedMotion) {
       textEl.textContent = quote.text;
@@ -114,6 +116,10 @@
       item.type = 'button';
       item.className = 'quotes-list-item';
 
+      const sketch = document.createElement('span');
+      sketch.className = 'quotes-list-sketch';
+      sketch.setAttribute('aria-hidden', 'true');
+
       const textWrap = document.createElement('span');
       textWrap.className = 'quotes-list-textwrap';
 
@@ -131,6 +137,7 @@
       author.className = 'quotes-list-author';
       author.textContent = quote.author ? '\u2014 ' + quote.author : '';
 
+      item.appendChild(sketch);
       item.appendChild(textWrap);
       item.appendChild(author);
       item.addEventListener('click', () => {
@@ -139,7 +146,7 @@
       });
 
       listEl.appendChild(item);
-      listItems.push({ item, textEl: text, text: quote.text });
+      listItems.push({ item, sketchEl: sketch, sketch: quote.sketch, textEl: text, text: quote.text });
     });
   }
 
@@ -148,12 +155,14 @@
     const gen = listGeneration;
 
     listItems.forEach((entry) => {
+      entry.sketchEl.replaceChildren();
       entry.textEl.textContent = '';
       entry.item.classList.remove('is-typing', 'is-done');
     });
 
     if (prefersReducedMotion) {
       listItems.forEach((entry) => {
+        window.Pens.draw(entry.sketchEl, entry.sketch, 1);
         entry.textEl.textContent = entry.text;
         entry.item.classList.add('is-done');
       });
@@ -167,6 +176,7 @@
 
       const entry = listItems[index];
       entry.item.classList.add('is-typing');
+      window.Pens.draw(entry.sketchEl, entry.sketch, 1);
       // Keep the typing item inside the list scroller only — avoid
       // window/body scrollIntoView, which misbehaves on Chrome iOS
       // and can slide quotes under the top controls.
@@ -229,7 +239,7 @@
       '</div>' +
       '<button type="button" class="quotes-close" aria-label="Close">&times;</button>' +
       '<div class="quotes-stage">' +
-      '<div class="quotes-sketch" data-sketch="marks" aria-hidden="true"></div>' +
+      '<div class="quotes-sketch" aria-hidden="true"></div>' +
       '<div class="quotes-typed" aria-live="polite">' +
       '<span class="quotes-typed-text" data-quotes-text></span>' +
       '<span class="quotes-cursor" aria-hidden="true"></span>' +
@@ -243,9 +253,9 @@
       '<div class="quotes-list" data-quotes-list></div>';
 
     document.body.appendChild(modal);
-    window.Pens.fill(modal);
 
     stageEl = modal.querySelector('.quotes-typed');
+    sketchEl = modal.querySelector('.quotes-sketch');
     textEl = modal.querySelector('[data-quotes-text]');
     authorEl = modal.querySelector('[data-quotes-author]');
     listEl = modal.querySelector('[data-quotes-list]');
